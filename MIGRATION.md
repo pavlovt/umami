@@ -1,5 +1,27 @@
 # Umami on re-runes and torioki
 
+## Status (paused at the owner's word, 2026-12-31)
+
+**Done**
+- G1: the app runs as it is on port 3100 with seed data (`migration/`, "Running it" below).
+- G4: the inventory (`MIGRATION-INVENTORY.md`), written by a subagent from the code; reader lists come from
+  import names.
+- G2, part: tests (196 files, 1559 tests, all pass), type check (0 errors), lint (`MIGRATION-BASELINE.md`).
+
+**Half-done**
+- G2: no production build, bundle size or X18 measurements yet.
+- G3: the smoke flows were started by an Opus agent and stopped. It had written no file.
+
+**Not verified**
+- No page was looked at in a browser; only `/api/heartbeat` and the seed script's API calls answered.
+- The inventory's remark that Refresh (`RefreshButton.tsx`) refetches nothing was read from code only.
+
+**Not started:** U1 to U6, B, R1. `src/` is the same as `master`. `MIGRATION-FINDINGS.md` does not exist yet.
+
+**Next step:** G3, the smoke flows in `migration/smoke/` (Opus, high), then the rest of G2, then U1 (Fable,
+high). The database is in memory: after `docker compose stop` run migrate and `seed.mjs` again. The published
+packages are `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1.
+
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
 `MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
 
