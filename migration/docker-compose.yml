@@ -1,0 +1,23 @@
+# Database for the migration work. Project name mig-umami, port 3132.
+# The data lives in memory (tmpfs, no fsync): it is seeded by migration/seed.mjs and is gone after a
+# restart. Disk writes on the development machine were too slow for Postgres to initialize.
+name: mig-umami
+services:
+  db:
+    image: postgres:17-alpine
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: umami
+      POSTGRES_INITDB_ARGS: --no-sync
+      PGCTLTIMEOUT: "600"
+    ports:
+      - "127.0.0.1:3132:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U umami -d umami"]
+      interval: 5s
+      timeout: 10s
+      retries: 120
