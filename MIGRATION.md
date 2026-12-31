@@ -7,7 +7,7 @@ U1, the way in, U2, the stores, and U3, the pattern for data (all below; finding
 
 **Not started:** U4 to U6, B, R1.
 
-**Next step:** U4: the other hooks, by "U3: the pattern". Before it, the coordinator decides on findings U-11 and U-14.
+**Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
 One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
 and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
 
