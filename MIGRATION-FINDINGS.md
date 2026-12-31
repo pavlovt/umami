@@ -516,6 +516,10 @@ URL, where one page takes the place of another. Nothing was added.
      `useQuery(api, url, { staleTime: 60_000, tags })` in the same test gave the answer in both renders, so this one is not reduced.
   3. `loading` is true in the first render of a fresh answer, though nothing is asked: the bare query gave `loading: true, stale: false`
      and then `loading: false`, with no request. `isFetching` of TanStack Query was false, and the panels show a loader for it.
+  4. With `keepPrevious`, when the next address fails the query still gives the answer of the address before, beside the error
+     (`react.md`: "`error`: what the last request threw. The data stays"). TanStack Query gave no data then: the placeholder is for a
+     request that runs. R16b gave website 1 with the error of website 2. Nothing but `stale` says that `current` is of another address
+     (U-18), so `src/lib/shown.ts` remembers under which address it first saw each answer.
 - **Smallest input:** for 3, `useQuery(api, '/a', { staleTime: 60_000 })` in a component that is shown, taken away and shown again.
 - **Tests:** R3b, R6b, R16 of `caching.reads.test.tsx`.
 - **Done:** by the helper. It keeps the answer before in `useState` for `keepPrevious`, takes what is on the screen for the address from
@@ -552,6 +556,24 @@ URL, where one page takes the place of another. Nothing was added.
 - **Done:** `src/lib/shown.ts` keeps, by address and share token, what the hooks show, for 5 minutes after the last one went, and gives a
   new answer the parts of the one before that say the same, as `replaceEqualDeep` did. `touch(key)` empties it for the key, as the key of
   a query was another one after it. It is a second, small cache above the one of torioki.
+- **What a second cache needs (second review).** It has to hear of every drop, or it gives a dropped answer as a fresh one: W13 had the
+  answer of `shown.ts` without `isFetching` while a request ran. It listens with `api.subscribe` now and matches a drop by the names of
+  `api.where(url, { cache: { tags } })`, which is async: until the names are there an answer is taken for old. `api.invalidate` is async
+  too, so between `touch()` and its event a query still gives the answer of before (W14); `touch` therefore makes the objects void itself.
+
+## U-34: React Compiler gives a read of a module's state the answer of the first render (bug of the port, React Compiler)
+
+- **Library:** none: `babel-plugin-react-compiler`, as U-29. **App files:** `src/components/hooks/useResource.ts`, `src/lib/shown.ts`.
+- **What happened:** the helper reads what `shown.ts` keeps (`shownData(key)`, `ownData(...)`) and the clock (`isFresh(storedAt, staleTime)`)
+  while it renders. The compiler takes a call whose arguments did not change for the same answer, so a component got what the call
+  gave in its first render. After a `touch` the helper went on giving the answer of before as that of the address, and put it back
+  into `shown.ts`: a website that was renamed and opened again before the answer showed the old name. Vitest does not run the
+  compiler, so every test passed, the one for this case too (W15); only the browser showed it (`browser.mjs` of the second review).
+  The first version of the caching fixes had the same fault and passed the browser checks it was given.
+- **Smallest input:** `const kept = new Map(); export const read = key => kept.get(key);` and a hook that returns `read(key)`: compiled,
+  it returns what the first render read, also after `kept.set(key, other)` and another render.
+- **Test:** none in Vitest. In a browser: `scratchpad/r2/browser.mjs` ("shown after coming back").
+- **Done:** `'use no memo'` in `useResource`. The hooks that call it are compiled as before.
 
 ## Bugs of the app that master has too
 

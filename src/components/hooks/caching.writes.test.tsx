@@ -117,9 +117,7 @@ test('W6 a change while the answer is under way: it is asked for again and the n
   expect(a.last.n).toBe('new');
 });
 
-// Port: the rows of before stay until the new ones come. With `touch` the old key was another one; the
-// port drops the answer under the same address. Nothing blinks, but `isLoading` is not true.
-test.fails('W7 after a change a list shows its loader and not the rows of before', async () => {
+test('W7 after a change a list shows its loader and not the rows of before', async () => {
   const a = probe(() => h.useWebsitesQuery());
   await open(<a.Probe />);
   server.hold = true;
@@ -331,3 +329,44 @@ test.each(hooks)(
     }
   },
 );
+
+// Review of the caching fixes, 1: what the helper keeps of the screen has to hear of a drop too.
+test('W13 a drop without touch while no page shows it: a page that comes then shows the answer and says that it asks', async () => {
+  const a = probe(() => h.useTeamQuery('t'));
+  const app = await open(<a.Probe />);
+  await app.show(null);
+  await go(1000);
+  await change(() => drop.team('t'));
+  server.hold = true;
+  a.forget();
+  await app.show(<a.Probe />);
+
+  expect(requests()).toHaveLength(2);
+  expect(a.seen.map(s => [s.n, s.fetching, s.loading])).toEqual(a.seen.map(() => [1, true, false]));
+});
+
+test('W14 a change, and a page that comes in the same moment: nothing of before, and its loader', async () => {
+  const a = probe(() => h.useTeamQuery('t'));
+  const app = await open(<a.Probe />);
+  await app.show(null);
+  server.hold = true;
+  a.forget();
+  touch('teams:t');
+  await app.show(<a.Probe />);
+
+  expect(requests()).toHaveLength(2);
+  expect(a.seen.map(s => [s.n, s.loading])).toEqual(a.seen.map(() => [undefined, true]));
+});
+
+// Review 3: the tags of a hook are a new list at each render.
+test('W15 a change while a page shows it, and the page is left before the answer: opened again, nothing of before', async () => {
+  const a = probe(() => h.useWebsiteQuery('w'));
+  const app = await open(<a.Probe />);
+  server.hold = true;
+  await change(() => touch('website:w'));
+  await app.show(null);
+  a.forget();
+  await app.show(<a.Probe />);
+
+  expect(a.seen.map(s => [s.n, s.loading])).toEqual(a.seen.map(() => [undefined, true]));
+});

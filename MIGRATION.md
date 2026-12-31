@@ -290,8 +290,6 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 
 **What differs from before**
 
-- After a `touch` a hook without `keepPrevious` keeps its data while it asks again (`isFetching`), where a new key gave no data
-  and `isLoading`. `LoadingPanel` shows its spinner for both.
 - A request is aborted when the last component that reads it goes, and is sent again on the way back (finding U-32).
 - `enabled: false` shows what is on the screen for its address, or was within the last 5 minutes, as before.
 
@@ -303,8 +301,16 @@ not do is in the helper and in `src/lib/shown.ts`:
 - a render with nothing in it when the address changes (also with `keepPrevious`), and `loading` for a fresh answer (U-31);
 - answers on the screen for longer than 5 minutes, and an equal answer as the same object for a component that comes later (U-33);
 - `refetchOnMount: false`: a `staleTime` of 23 days, and a drop when nothing showed the answer for 5 minutes (U-19);
+- a drop: `shown.ts` listens to both clients and marks what it keeps as old (data stays, `isFetching`); a `touch` makes the answers
+  of its key void, so a hook without `keepPrevious` has no data and `isLoading` after it, as a new key gave;
+- `keepPrevious`: the query gives the answer of the address before also beside the error of the next one; the helper shows it
+  only while the next one is asked for;
 - the return of the connection: one `refetch()` for an address, as two queries of one address send two (U-28);
 - `refetchInterval`: the timer of the helper, as before (U-12, U-28).
+
+`useResource` has `'use no memo'`: it reads `src/lib/shown.ts` and the clock in each render, and React Compiler gave such a read the
+answer of the first render (finding U-34). A hook that reads state of a module while it renders needs the same, and a check in a
+browser: Vitest does not run the compiler.
 
 A form that reads its values once must not show its loader for `isFetching`: a refresh takes the form away, with what was typed
 (`SimpleShareEditForm` is the example). A `touch` that other pages need goes after the `await` of the write, not into `onSuccess`,

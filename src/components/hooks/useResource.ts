@@ -2,7 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from 'torioki/react';
 import { type ApiError, api, type resource } from '@/lib/api.rune';
 import { cloud } from '@/lib/cloud.rune';
-import { isFresh, sharedData, showData, shownAt, shownData } from '@/lib/shown';
+import {
+  isFresh,
+  markOld,
+  nameShown,
+  ownData,
+  sharedData,
+  showData,
+  shownAt,
+  shownData,
+  shownOld,
+  shownUnnamed,
+} from '@/lib/shown';
 import { buildPath } from '@/lib/url';
 import { app } from '@/store/app.rune';
 
@@ -18,6 +29,18 @@ const FOREVER = 2_000_000_000;
 
 /** For how long an answer is shown without asking again: the `staleTime` the QueryClient had. */
 export const STALE_TIME = 60_000;
+
+// What `src/lib/shown.ts` keeps of the screen hears of each drop of the two clients.
+api.subscribe(event => {
+  if (event.type === 'invalidate') {
+    markOld('api', event.tags);
+  }
+});
+cloud.subscribe(event => {
+  if (event.type === 'invalidate') {
+    markOld('cloud', event.tags);
+  }
+});
 
 export interface ResourceOptions {
   /** As `enabled` of TanStack Query: while it is `false` nothing is asked, and what is kept stays shown. */
@@ -55,6 +78,11 @@ export function useResource<T = any>(
   params?: object | null,
   options: ResourceOptions = {},
 ) {
+  // Not for React Compiler: the hook reads what `src/lib/shown.ts` keeps, and the clock, in each render.
+  // The compiler takes a call with the same arguments for the same answer and gives the one of the
+  // first render, so an answer that a `touch` made void stayed on the screen (finding U-34).
+  'use no memo';
+
   const {
     enabled = true,
     keepPrevious = false,
@@ -68,6 +96,8 @@ export function useResource<T = any>(
   // The query string is written by the app's own function, as `get` of `useApi` wrote it (finding U-3).
   const url = buildPath(path, params ?? {});
   const tags = options.tags ?? NO_TAGS;
+  // A hook writes its tags as a new list at each render: an effect depends on what they say.
+  const tagsKey = tags.join('\n');
 
   // `useQuery` of `torioki/react` takes the call as a value of the render, so it follows props and
   // hooks, and it shows in the first render what the client knows, also when that is old (U-11, U-31).
@@ -79,7 +109,7 @@ export function useResource<T = any>(
     keepPrevious,
     refetchOnFocus,
   });
-  const { loading, storedAt } = made;
+  const { loading, storedAt, stale } = made;
 
   // What the effects below read when an event comes: the query of the last render.
   const latest = useRef({ made, url, enabled, staleTime, tags });
@@ -147,9 +177,18 @@ export function useResource<T = any>(
   }, [owner]);
 
   // The answer of a share is another than the user's for the same address (`vary` of the client).
-  const shownKey = `${options.client ? 'cloud' : 'api'} ${app.shareToken?.token ?? ''} ${url}`;
+  const ownerName = options.client ? 'cloud' : 'api';
+  const shownKey = `${ownerName} ${app.shareToken?.token ?? ''} ${url}`;
   // An answer that says what is on the screen already is the same object, as with `structuralSharing`.
-  const current = sharedData(shownKey, made.current as T | undefined);
+  // With `keepPrevious` a query gives the answer of the address before, and it gives an answer of
+  // before a `touch` until the next one is there: neither is the answer of this address.
+  const address = `${ownerName} ${url}`;
+  const current = ownData(
+    address,
+    sharedData(shownKey, made.current as T | undefined, address),
+    tags,
+    storedAt,
+  );
 
   // `refetchOnMount: false` of TanStack Query still asked when it had nothing: 5 minutes after the last
   // component that showed the answer went. torioki gives the answer for as long as it is fresh, so one
@@ -174,10 +213,23 @@ export function useResource<T = any>(
   }, [owner, refetchOnMount, enabled, shownKey, path]);
 
   useEffect(() => {
-    if (enabled && current !== undefined) {
-      return showData(shownKey, current, storedAt, tags);
+    if (!enabled || current === undefined) {
+      return;
     }
-  }, [shownKey, enabled, current, storedAt, tags]);
+
+    const list = tagsKey ? tagsKey.split('\n') : NO_TAGS;
+    const leave = showData(shownKey, current, storedAt, list, stale);
+
+    // Which drops are for this call is known to the client only.
+    if (shownUnnamed(shownKey)) {
+      owner.where(url, { cache: { tags: list } }).then(
+        place => nameShown(shownKey, place.tags),
+        () => {},
+      );
+    }
+
+    return leave;
+  }, [owner, url, shownKey, enabled, current, storedAt, stale, tagsKey]);
 
   // In the render that brings another address a query shows nothing, also with `keepPrevious`: the
   // answer before comes back one render later. So the helper keeps it too (finding U-31).
@@ -187,20 +239,22 @@ export function useResource<T = any>(
     setLast(current);
   }
 
+  // The answer before is a placeholder while the next one is asked for: a failure shows the error alone.
+  const previous = keepPrevious && !made.error ? last : undefined;
   // What the query does not have, or not yet: an answer that is on the screen for longer than torioki
   // keeps one, and what a hook that is not enabled would show. It asks for nothing.
-  const data = (current ?? shownData(shownKey) ?? (keepPrevious ? last : undefined)) as
-    | T
-    | undefined;
+  const data = (current ?? shownData(shownKey) ?? previous) as T | undefined;
   // A query that comes to an answer the client knows is `loading` for a render or two, also when the
   // answer is fresh and nothing is asked. TanStack Query was not fetching then (finding U-31).
   const settled =
     loading &&
     data !== undefined &&
     !made.error &&
-    !made.stale &&
+    !stale &&
     !returning.has(url) &&
-    isFresh(current === undefined ? shownAt(shownKey) : storedAt, freshFor);
+    (current === undefined
+      ? !shownOld(shownKey) && isFresh(shownAt(shownKey), freshFor)
+      : isFresh(storedAt, freshFor));
   const isFetching = enabled && loading && !settled;
 
   // The answer of the address before, while the one of this address is asked for. `stale` is also

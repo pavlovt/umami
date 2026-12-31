@@ -283,6 +283,33 @@ test('R16 keepPrevious: the website before stays on the screen until the next on
   expect(a.shown).toBe('- 1 2');
 });
 
+// Review of the caching fixes, 2: the answer of the address before is a placeholder, not the answer.
+test('R16b keepPrevious: when the next website fails, nothing of the one before stays beside the error', async () => {
+  let id = '1';
+  const a = probe(() => useWebsiteQuery(id));
+  const app = await open(<a.Probe key="a" />);
+  server.fail = true;
+  id = '2';
+  await app.show(<a.Probe key="a" />);
+
+  expect(a.last).toMatchObject({ n: undefined, error: 'Broken', loading: false, fetching: false });
+});
+
+test('R16c keepPrevious: another component that asks for the next website shows nothing of the one before', async () => {
+  let id = '1';
+  const a = probe(() => useWebsiteQuery(id));
+  const b = probe(() => useWebsiteQuery('2'));
+  const app = await open(<a.Probe key="a" />);
+  server.hold = true;
+  id = '2';
+  await app.show(<a.Probe key="a" />);
+  await app.show([<a.Probe key="a" />, <b.Probe key="b" />]);
+
+  expect(a.last.n).toBe(1);
+  expect(b.seen.map(s => [s.n, s.loading])).toEqual(b.seen.map(() => [undefined, true]));
+  expect(requests()).toHaveLength(2);
+});
+
 test('R17 a list in pages: each page is asked once, page 1 is there on the way back', async () => {
   const a = probe(() => useUserWebsitesQuery({ userId: 'u' }));
   await open(<a.Probe />, { route: '/websites?page=1' }).then(app => app.close());
@@ -326,6 +353,19 @@ test.fails('R20 a page of a share within 60 s of the same page of the user: the 
   setShareData(null, null);
 
   expect(requests()).toHaveLength(1);
+});
+
+// The page of a share gets its token while it shows answers already: that of the share itself.
+test('R20b an answer that is on the screen when the token of a share comes stays there', async () => {
+  const a = session('1');
+  const app = await open(<a.Probe />);
+  setShareData({ shareId: 's' }, { token: 'x' });
+  await app.show(<a.Probe />);
+  const shown = a.last;
+  setShareData(null, null);
+
+  expect(shown.n).toBeDefined();
+  expect(shown.loading).toBe(false);
 });
 
 test('R21 many addresses at once are all kept', async () => {
