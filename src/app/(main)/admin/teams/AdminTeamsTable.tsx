@@ -9,6 +9,7 @@ import { useMessages } from '@/components/hooks';
 import { Edit, Trash } from '@/components/icons';
 import { MenuButton } from '@/components/input/MenuButton';
 import { ROLES } from '@/lib/constants';
+import { touch } from '@/store/modified.rune';
 import { TeamDeleteForm } from '../../teams/[teamId]/TeamDeleteForm';
 
 export function AdminTeamsTable({
@@ -98,7 +99,11 @@ export function AdminTeamsTable({
       <ControlledDialog>
         <Modal isOpen={!!deleteTeam}>
           <Dialog style={{ width: 400 }}>
-            <TeamDeleteForm teamId={deleteTeam} onClose={() => setDeleteTeam(null)} />
+            <TeamDeleteForm
+              teamId={deleteTeam}
+              onSave={() => touch(`teams:${deleteTeam}`)}
+              onClose={() => setDeleteTeam(null)}
+            />
           </Dialog>
         </Modal>
       </ControlledDialog>

@@ -3,6 +3,10 @@ import { useDeleteAction, useMessages } from '@/components/hooks';
 
 const CONFIRM_VALUE = 'DELETE';
 
+/**
+ * It does not `touch` the team itself: where the team is shown, it would be asked for again, and `App`
+ * redirects to `/` on the 404. `onSave` of the page that uses the form says when that is safe.
+ */
 export function TeamDeleteForm({
   teamId,
   onSave,
@@ -19,7 +23,6 @@ export function TeamDeleteForm({
     await mutateAsync(null, {
       onSuccess: async () => {
         touch('teams');
-        touch(`teams:${teamId}`);
         onSave?.();
         onClose?.();
       },
