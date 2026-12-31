@@ -24,8 +24,8 @@ packages are `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1.
 
 On the last resume (nothing new was done in the repository) Docker Desktop had to be started first. The smoke
 flows are still unwritten. On the resume before it the database started, migrated and seeded, and the dev server answered. `seed.mjs` can fail once
-with a headers timeout while a route compiles for the first time; run it again. Run one heavy command at a
-time: D: is slow and shared.
+with a headers timeout while a route compiles for the first time; run it again. The repository moved to
+`C:\work\umami` (an SSD) with a fresh install; the old copy on D: is not used.
 
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
 `MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
