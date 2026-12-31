@@ -32,7 +32,7 @@ const DISPLAY_MODE_STORAGE_KEY = 'umami.datagrid.displayMode';
 type DisplayMode = 'table' | 'cards';
 
 export interface DataGridProps {
-  /** What `usePagedQuery` or `usePagedResource` gives. */
+  /** What `usePagedResource` gives. */
   query: { data?: PageResult<any>; error: any; isLoading: boolean; isFetching: boolean };
   searchDelay?: number;
   searchWidth?: number;

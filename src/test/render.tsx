@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   type RenderOptions,
   screen,
@@ -20,41 +19,26 @@ type TestRenderOptions = Omit<RenderOptions, 'wrapper'> & {
   flags?: Partial<FlagValues>;
   locale?: string;
   messages?: Record<string, unknown>;
-  queryClient?: QueryClient;
   route?: string;
 };
-
-export function createTestQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        refetchOnWindowFocus: false,
-        staleTime: 1000 * 60,
-      },
-    },
-  });
-}
 
 function TestProviders({
   children,
   flags,
   locale = 'en-US',
   messages = enUS,
-  queryClient = createTestQueryClient(),
 }: {
   children: ReactNode;
   flags?: Partial<FlagValues>;
   locale?: string;
   messages?: Record<string, unknown>;
-  queryClient?: QueryClient;
 }) {
   return (
     <FlagsContext.Provider value={{ ...getDefaultFlagValues(), ...flags }}>
       <ZenProvider>
         <RouterProvider>
           <NextIntlClientProvider locale={locale} messages={messages} onError={() => null}>
-            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+            {children}
           </NextIntlClientProvider>
         </RouterProvider>
       </ZenProvider>
@@ -64,23 +48,15 @@ function TestProviders({
 
 export function render(
   ui: ReactElement,
-  {
-    flags,
-    locale = 'en-US',
-    messages = enUS,
-    queryClient = createTestQueryClient(),
-    route = '/',
-    ...options
-  }: TestRenderOptions = {},
+  { flags, locale = 'en-US', messages = enUS, route = '/', ...options }: TestRenderOptions = {},
 ) {
   setTestUrl(route);
 
   return {
-    queryClient,
     user: userEvent.setup(),
     ...testingLibraryRender(ui, {
       wrapper: ({ children }) => (
-        <TestProviders flags={flags} locale={locale} messages={messages} queryClient={queryClient}>
+        <TestProviders flags={flags} locale={locale} messages={messages}>
           {children}
         </TestProviders>
       ),

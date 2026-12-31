@@ -1,5 +1,4 @@
 'use client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, ZenProvider } from '@umami/react-zen';
 import { NextIntlClientProvider } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
@@ -8,16 +7,6 @@ import { useLocale } from '@/components/hooks';
 import { type Config, ConfigContext } from '@/components/hooks/useConfig';
 import { FlagsContext, type FlagValues } from '@/components/hooks/useFlag';
 import 'chartjs-adapter-date-fns';
-
-const client = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      refetchOnWindowFocus: false,
-      staleTime: 1000 * 60,
-    },
-  },
-});
 
 function MessagesProvider({ children }) {
   const { locale, messages, dir } = useLocale();
@@ -54,9 +43,7 @@ export function Providers({
         <ZenProvider>
           <RouterProvider>
             <MessagesProvider>
-              <QueryClientProvider client={client}>
-                <ErrorBoundary>{children}</ErrorBoundary>
-              </QueryClientProvider>
+              <ErrorBoundary>{children}</ErrorBoundary>
             </MessagesProvider>
           </RouterProvider>
         </ZenProvider>
