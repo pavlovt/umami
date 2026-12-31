@@ -1,31 +1,14 @@
 # Umami on re-runes and torioki
 
-## Status (paused a third time at the owner's word, 2026-12-31)
+## Status (2026-12-31)
 
-**Done**
-- G1: the app runs as it is on port 3100 with seed data (`migration/`, "Running it" below).
-- G4: the inventory (`MIGRATION-INVENTORY.md`), written by a subagent from the code; reader lists come from
-  import names.
-- G2, part: tests (196 files, 1559 tests, all pass), type check (0 errors), lint (`MIGRATION-BASELINE.md`).
+**Done:** G1 to G4 (`MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`, the smoke flows in `migration/smoke/`)
+and U1, the way in (below; findings in `MIGRATION-FINDINGS.md`).
 
-**Half-done**
-- G2: no production build, bundle size or X18 measurements yet.
-- G3: the smoke flows were started twice by an Opus agent and stopped both times. No file was written.
+**Not started:** U2 to U6, B, R1.
 
-**Not verified**
-- No page was looked at in a browser; only `/api/heartbeat` and the seed script's API calls answered.
-- The inventory's remark that Refresh (`RefreshButton.tsx`) refetches nothing was read from code only.
-
-**Not started:** U2 to U6, B, R1. U1 is done: see "U1: the way in" below and `MIGRATION-FINDINGS.md`.
-
-**Next step:** G3, the smoke flows in `migration/smoke/` (Opus, high), then the rest of G2, then U1 (Fable,
-high). The database is in memory: after `docker compose stop` run migrate and `seed.mjs` again. The published
-packages are `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1.
-
-On the last resume (nothing new was done in the repository) Docker Desktop had to be started first. The smoke
-flows are still unwritten. On the resume before it the database started, migrated and seeded, and the dev server answered. `seed.mjs` can fail once
-with a headers timeout while a route compiles for the first time; run it again. The repository moved to
-`C:\work\umami` (an SSD) with a fresh install; the old copy on D: is not used.
+**Next step:** U2, the stores (Fable, high). The database is in memory: after `docker compose stop` run migrate
+and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
 
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
 `MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
