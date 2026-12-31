@@ -1,17 +1,6 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import type { ResourceOptions } from '../useResource';
 
-export function useLinkSharesQuery({ linkId }: { linkId: string }, options?: ReactQueryOptions) {
-  const { modified } = useModified('shares');
-  const { get } = useApi();
-
-  return usePagedQuery({
-    queryKey: ['linkShares', { linkId, modified }],
-    queryFn: pageParams => {
-      return get(`/links/${linkId}/shares`, pageParams);
-    },
-    ...options,
-  });
+export function useLinkSharesQuery({ linkId }: { linkId: string }, options?: ResourceOptions) {
+  return usePagedResource(`/links/${linkId}/shares`, null, { tags: ['shares'], ...options });
 }

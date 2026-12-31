@@ -1,16 +1,8 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { useResource } from '../useResource';
 
 export function usePixelQuery(pixelId?: string) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified(`pixel:${pixelId}`);
-
-  return useQuery({
-    queryKey: ['pixel', { pixelId, modified }],
-    queryFn: () => {
-      return get(`/pixels/${pixelId}`);
-    },
+  return useResource(`/pixels/${pixelId}`, null, {
     enabled: !!pixelId,
+    tags: [`pixel:${pixelId}`],
   });
 }

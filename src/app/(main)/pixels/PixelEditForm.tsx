@@ -12,7 +12,7 @@ import {
 } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { useConfig, useMessages, usePixelQuery } from '@/components/hooks';
-import { useUpdateQuery } from '@/components/hooks/queries/useUpdateQuery';
+import { useUpdateAction } from '@/components/hooks/queries/useUpdateAction';
 import { RefreshCw } from '@/components/icons';
 import { PIXELS_URL } from '@/lib/constants';
 import { getRandomChars } from '@/lib/generate';
@@ -31,7 +31,7 @@ export function PixelEditForm({
   onClose?: () => void;
 }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     pixelId ? `/pixels/${pixelId}` : '/pixels',
     {
       id: pixelId,

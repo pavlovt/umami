@@ -1,17 +1,6 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import type { ResourceOptions } from '../useResource';
 
-export function usePixelSharesQuery({ pixelId }: { pixelId: string }, options?: ReactQueryOptions) {
-  const { modified } = useModified('shares');
-  const { get } = useApi();
-
-  return usePagedQuery({
-    queryKey: ['pixelShares', { pixelId, modified }],
-    queryFn: pageParams => {
-      return get(`/pixels/${pixelId}/shares`, pageParams);
-    },
-    ...options,
-  });
+export function usePixelSharesQuery({ pixelId }: { pixelId: string }, options?: ResourceOptions) {
+  return usePagedResource(`/pixels/${pixelId}/shares`, null, { tags: ['shares'], ...options });
 }

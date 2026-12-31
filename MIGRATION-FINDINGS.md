@@ -259,3 +259,23 @@ pages say.
 - **Done:** `useDeleteAction` sends `invalidates: false`, and `touch` says what is old, as before. A POST keeps the rule of torioki:
   `POST /api/websites/{id}` and one `GET /api/websites/{id}`, also with the `touch` after it. To decide: whether the deletes
   should name what they drop (`invalidates: [...]`) when all hooks are ported.
+
+## U-15: a POST followed by `touch` can ask for the same address twice (rough)
+
+- **Library:** torioki. **App files:** `useUpdateAction.ts`, `modified.rune.ts`, the share and link forms.
+- **What happened:** U4 batch 1, in the browser on the dev server. After `POST /api/links/{id}/shares` and `touch('shares')`,
+  `GET /api/links/{id}/shares` is sent twice, about 10 ms apart: the drop of the write asks, and the drop of the tag asks again.
+  The same for pixels, for `GET /api/share/id/{id}` after its POST, and after a link edit for `GET /api/links` and
+  `GET /api/links/{id}`. U3 saw one request for a website ("U3: the pattern"), so it is not always so.
+- **Smallest input:** not reduced.
+- **Test:** none.
+- **Done:** left as it is, every `touch` stays. The screen is right; it is one request more than before.
+
+## U-16: React Compiler reads `share.parameters` in the render when `'use no memo'` goes (app, rough)
+
+- **Library:** none (React Compiler). **App files:** `SimpleShareEditForm.tsx`.
+- **What happened:** the handler reads `share.slug` and `share.parameters`; compiled, those are read in the render to see
+  whether the handler changed, also while `share` is `undefined`: `TypeError` when the dialog opens. Type check, tests, build
+  and smoke flows passed with it. A form ported from `useEffect` with `useState` needs a look in the browser.
+- **Test:** none.
+- **Done:** `share?.slug`, `share?.parameters`.

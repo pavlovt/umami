@@ -1,17 +1,9 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { type ResourceOptions, useResource } from '../useResource';
 
-export function useDashboardQuery(options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified('dashboard');
-
-  return useQuery({
-    queryKey: ['dashboard', { modified }],
-    queryFn: () => get('/dashboard'),
-    placeholderData: keepPreviousData,
+export function useDashboardQuery(options?: ResourceOptions) {
+  return useResource('/dashboard', null, {
+    keepPrevious: true,
+    tags: ['dashboard'],
     ...options,
   });
 }

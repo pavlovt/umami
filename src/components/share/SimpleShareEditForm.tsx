@@ -9,8 +9,7 @@ import {
   Switch,
   TextField,
 } from '@umami/react-zen';
-import { useEffect, useState } from 'react';
-import { useApi, useConfig, useMessages, useModified } from '@/components/hooks';
+import { useConfig, useMessages, useResource, useUpdateAction } from '@/components/hooks';
 import { ThemeModeSelector } from '@/components/input/ThemeModeSelector';
 
 export function SimpleShareEditForm({
@@ -22,61 +21,42 @@ export function SimpleShareEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
-  'use no memo';
   const { t, labels, getErrorMessage } = useMessages();
   const config = useConfig();
-  const { get, post } = useApi();
-  const { touch } = useModified();
-  const { modified } = useModified('shares');
-  const [share, setShare] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState<any>(null);
+  // Asked each time the form is opened, as the effect this was did: the form reads its values once.
+  const { data: share, isFetching } = useResource(`/share/id/${shareId}`, null, {
+    staleTime: 0,
+    tags: ['shares'],
+  });
+  const { mutateAsync, isPending, error, touch } = useUpdateAction(`/share/id/${shareId}`);
 
   const getUrl = (slug: string) => {
     return `${config?.cloudMode ? process.env.cloudUrl : window?.location.origin}${process.env.basePath || ''}/share/${slug}`;
   };
 
-  useEffect(() => {
-    const loadShare = async () => {
-      setIsLoading(true);
-      try {
-        const data = await get(`/share/id/${shareId}`);
-        setShare(data);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadShare();
-  }, [get, modified, shareId]);
-
   const handleSubmit = async (data: { name: string; allowFilter?: boolean; theme?: string }) => {
-    setIsPending(true);
-    setError(null);
-
-    try {
-      await post(`/share/id/${shareId}`, {
+    // A failure is in `error`, which the form shows.
+    await mutateAsync(
+      {
         name: data.name,
-        slug: share.slug,
+        slug: share?.slug,
         parameters: {
-          ...(share.parameters || {}),
+          ...(share?.parameters || {}),
           allowFilter: data.allowFilter ?? true,
           theme: data.theme === 'system' ? undefined : data.theme,
         },
-      });
-
-      touch('shares');
-      onSave?.();
-      onClose?.();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setIsPending(false);
-    }
+      },
+      {
+        onSuccess: () => {
+          touch('shares');
+          onSave?.();
+          onClose?.();
+        },
+      },
+    ).catch(() => {});
   };
 
-  if (isLoading) {
+  if (isFetching) {
     return <Loading placement="absolute" />;
   }
 

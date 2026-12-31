@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuid } from 'uuid';
 import { BoardContext, type LayoutGetter } from '@/app/(main)/boards/BoardProvider';
 import { getComponentDefinition } from '@/app/(main)/boards/boardComponentRegistry';
-import { useApi, useDashboardQuery, useMessages, useModified } from '@/components/hooks';
+import { useDashboardQuery, useMessages, useModified, useUpdateAction } from '@/components/hooks';
 import { BOARD_TYPES } from '@/lib/boards';
 import type { Board, BoardParameters } from '@/lib/types';
 
@@ -50,7 +50,6 @@ export function DashboardProvider({
 }) {
   'use no memo';
   const { data, isFetching, isLoading } = useDashboardQuery();
-  const { post, useMutation } = useApi();
   const { touch } = useModified();
   const { toast } = useToast();
   const { t, labels, messages } = useMessages();
@@ -71,11 +70,7 @@ export function DashboardProvider({
     }
   }, [data]);
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: (boardData: Partial<Board>) => {
-      return post('/dashboard', boardData);
-    },
-  });
+  const { mutateAsync, isPending } = useUpdateAction('/dashboard');
 
   const updateBoard = useCallback((data: Partial<Board>) => {
     Object.assign(state.board, data);

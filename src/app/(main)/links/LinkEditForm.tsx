@@ -11,7 +11,7 @@ import {
 } from '@umami/react-zen';
 import { useState } from 'react';
 import { useConfig, useLinkQuery, useMessages } from '@/components/hooks';
-import { useUpdateQuery } from '@/components/hooks/queries/useUpdateQuery';
+import { useUpdateAction } from '@/components/hooks/queries/useUpdateAction';
 import { RefreshCw } from '@/components/icons';
 import { LINKS_URL } from '@/lib/constants';
 import { getRandomChars } from '@/lib/generate';
@@ -31,7 +31,7 @@ export function LinkEditForm({
   onClose?: () => void;
 }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     linkId ? `/links/${linkId}` : '/links',
     {
       id: linkId,

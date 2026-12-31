@@ -11,7 +11,7 @@ import {
   Text,
   TextField,
 } from '@umami/react-zen';
-import { useBoardQuery, useMessages, useNavigation, useUpdateQuery } from '@/components/hooks';
+import { useBoardQuery, useMessages, useNavigation, useUpdateAction } from '@/components/hooks';
 import { LinkSelect } from '@/components/input/LinkSelect';
 import { PixelSelect } from '@/components/input/PixelSelect';
 import { WebsiteSelect } from '@/components/input/WebsiteSelect';
@@ -59,7 +59,7 @@ export function BoardEditForm({
   const { teamId: navigationTeamId } = useNavigation();
   const resolvedTeamId = teamId ?? navigationTeamId;
   const { data: board, isLoading } = useBoardQuery(boardId || '');
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     boardId ? `/boards/${boardId}` : '/boards',
     {
       id: boardId,

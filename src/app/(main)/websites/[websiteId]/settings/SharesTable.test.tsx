@@ -18,7 +18,7 @@ vi.mock('@/components/hooks', () => ({
     getErrorMessage: () => null,
   }),
   useMobile: () => ({ isMobile: false }),
-  useDeleteQuery: () => ({
+  useDeleteAction: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
     error: null,

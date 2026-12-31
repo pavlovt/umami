@@ -1,24 +1,13 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import type { ResourceOptions } from '../useResource';
 
 export function usePixelsQuery(
   { teamId }: { teamId?: string },
   params?: Record<string, any>,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  const { modified } = useModified('pixels');
-  const { get } = useApi();
-
-  return usePagedQuery({
-    queryKey: ['pixels', { teamId, modified, ...params }],
-    queryFn: pageParams => {
-      return get(teamId ? `/teams/${teamId}/pixels` : '/pixels', {
-        ...pageParams,
-        ...params,
-      });
-    },
+  return usePagedResource(teamId ? `/teams/${teamId}/pixels` : '/pixels', params, {
+    tags: ['pixels'],
     ...options,
   });
 }

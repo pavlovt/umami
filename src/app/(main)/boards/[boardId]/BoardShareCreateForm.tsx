@@ -8,8 +8,7 @@ import {
   Row,
   TextField,
 } from '@umami/react-zen';
-import { useState } from 'react';
-import { useApi, useMessages, useModified } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { ThemeModeSelector } from '@/components/input/ThemeModeSelector';
 
 export function BoardShareCreateForm({
@@ -21,33 +20,26 @@ export function BoardShareCreateForm({
   onSave?: () => void;
   onCancel?: () => void;
 }) {
-  'use no memo';
-  const { post } = useApi();
-  const { touch } = useModified();
   const { t, labels, getErrorMessage } = useMessages();
-  const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState<any>(null);
+  const { mutateAsync, isPending, error, touch } = useUpdateAction(`/boards/${boardId}/shares`);
 
   const handleSubmit = async (data: { name: string; allowFilter?: boolean; theme?: string }) => {
-    setIsPending(true);
-    setError(null);
-
-    try {
-      await post(`/boards/${boardId}/shares`, {
+    // A failure is in `error`, which the form shows.
+    await mutateAsync(
+      {
         name: data.name,
         parameters: {
           allowFilter: data.allowFilter ?? true,
           theme: data.theme === 'system' ? undefined : data.theme,
         },
-      });
-
-      touch('shares');
-      onSave?.();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setIsPending(false);
-    }
+      },
+      {
+        onSuccess: () => {
+          touch('shares');
+          onSave?.();
+        },
+      },
+    ).catch(() => {});
   };
 
   return (

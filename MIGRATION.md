@@ -5,7 +5,11 @@
 **Done:** G1 to G4 (`MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`, the smoke flows in `migration/smoke/`)
 U1, the way in, U2, the stores, and U3, the pattern for data (all below; findings in `MIGRATION-FINDINGS.md`).
 
-**Not started:** U4 to U6, B, R1.
+**U4, batch 1 done:** boards, dashboard, links, pixels and their shares (hooks, writes, components). `BoardProvider` and
+`DashboardProvider` keep `'use no memo'`: compiled, their `useCallback`s fail the build (`CannotPreserveMemoization`).
+Not in it: the website share form and list (`ShareEditForm`, `SharesTable`, `useWebsiteSharesQuery`), `useShareTokenQuery`.
+
+**Not started:** the rest of U4, U5, U6, B, R1.
 
 **Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
 One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate

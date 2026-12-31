@@ -3,7 +3,7 @@ import { $state } from '@re-runes/react';
 import { Loading, useToast } from '@umami/react-zen';
 import { createContext, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuid } from 'uuid';
-import { useApi, useMessages, useModified, useNavigation } from '@/components/hooks';
+import { useMessages, useModified, useNavigation, useUpdateAction } from '@/components/hooks';
 import { useBoardQuery } from '@/components/hooks/queries/useBoardQuery';
 import { BOARD_TYPES, getBoardType } from '@/lib/boards';
 import type { Board, BoardParameters } from '@/lib/types';
@@ -67,7 +67,6 @@ export function BoardProvider({
 }) {
   'use no memo';
   const { data, isFetching, isLoading } = useBoardQuery(boardId);
-  const { post, useMutation } = useApi();
   const { touch } = useModified();
   const { toast } = useToast();
   const { t, labels, messages } = useMessages();
@@ -93,19 +92,9 @@ export function BoardProvider({
     }
   }, [data]);
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: (boardData: Partial<Board>) => {
-      if (boardData.id) {
-        return post(`/boards/${boardData.id}`, boardData);
-      }
-      return post('/boards', {
-        ...boardData,
-        type: boardData.type || BOARD_TYPES.mixed,
-        slug: '',
-        teamId,
-      });
-    },
-  });
+  const { mutateAsync, isPending } = useUpdateAction(
+    state.board.id ? `/boards/${state.board.id}` : '/boards',
+  );
 
   const updateBoard = useCallback((data: Partial<Board>) => {
     Object.assign(state.board, data);
@@ -125,11 +114,17 @@ export function BoardProvider({
       layoutData ? { ...currentBoard.parameters, ...layoutData } : currentBoard.parameters,
     );
 
-    const result = await mutateAsync({
+    const boardData = {
       ...currentBoard,
       name: currentBoard.name || defaultName,
       parameters,
-    });
+    };
+
+    const result = await mutateAsync(
+      currentBoard.id
+        ? boardData
+        : { ...boardData, type: boardData.type || BOARD_TYPES.mixed, slug: '', teamId },
+    );
 
     toast(t(messages.saved));
     touch('boards');
@@ -141,7 +136,7 @@ export function BoardProvider({
     }
 
     return result;
-  }, [mutateAsync, toast, t, labels.untitled, messages.saved, touch, router, renderUrl]);
+  }, [mutateAsync, toast, t, labels.untitled, messages.saved, touch, router, renderUrl, teamId]);
 
   if (boardId && isFetching && isLoading) {
     return <Loading placement="absolute" />;

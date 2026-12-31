@@ -1,5 +1,5 @@
 import { ConfirmationForm } from '@/components/common/ConfirmationForm';
-import { useDeleteQuery, useMessages, useModified } from '@/components/hooks';
+import { useDeleteAction, useMessages, useModified } from '@/components/hooks';
 import { Trash } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
 
@@ -13,7 +13,7 @@ export function ShareDeleteButton({
   onSave?: () => void;
 }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, isPending, error } = useDeleteQuery(`/share/id/${shareId}`);
+  const { mutateAsync, isPending, error } = useDeleteAction(`/share/id/${shareId}`);
   const { touch } = useModified();
 
   const handleConfirm = async (close: () => void) => {
