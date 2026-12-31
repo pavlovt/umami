@@ -1,6 +1,6 @@
 # Umami on re-runes and torioki
 
-## Status (paused again at the owner's word, 2026-12-31)
+## Status (paused a third time at the owner's word, 2026-12-31)
 
 **Done**
 - G1: the app runs as it is on port 3100 with seed data (`migration/`, "Running it" below).
@@ -22,7 +22,8 @@
 high). The database is in memory: after `docker compose stop` run migrate and `seed.mjs` again. The published
 packages are `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1.
 
-On a resume the database started, migrated and seeded, and the dev server answered. `seed.mjs` can fail once
+On the last resume (nothing new was done in the repository) Docker Desktop had to be started first. The smoke
+flows are still unwritten. On the resume before it the database started, migrated and seeded, and the dev server answered. `seed.mjs` can fail once
 with a headers timeout while a route compiles for the first time; run it again. Run one heavy command at a
 time: D: is slow and shared.
 
