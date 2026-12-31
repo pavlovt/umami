@@ -14,7 +14,9 @@ export function useDeleteAction<Out = any>(path: string, params?: Record<string,
   async function mutateAsync(_data?: unknown, options?: WriteOptions<Out>) {
     const answer = await write.run(buildPath(path, params));
 
-    void options?.onSuccess?.(answer);
+    if (write.mounted()) {
+      void options?.onSuccess?.(answer);
+    }
 
     return answer;
   }

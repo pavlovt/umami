@@ -511,3 +511,13 @@ Found by the attack runs, not from the port, and **not fixed**. Master was compa
   the sign-out loads the page anew. `node migration/attacks/b4/switch.mjs C`.
 
 The attack runs, with what held and what was not covered: `migration/attacks/b3/FINDINGS.md`, `migration/attacks/b4/FINDINGS.md`.
+
+## Found by the render attacks (B1, `migration/attacks/b1/FINDINGS.md`)
+
+No finding about re-runes or torioki.
+
+- **B1-1, app, port regression, fixed:** the `onSuccess` of a write ran after its component was gone, so a closed
+  delete dialog could move the user. TanStack drops the callbacks of a call then; `useUpdateAction` and
+  `useDeleteAction` now do the same.
+- **B1-2, app, the same on master:** the events table slows with the square of its rows (4,000 rows: 38 s port,
+  46 s master). Only a server that returns more rows than asked gets there. Not fixed.

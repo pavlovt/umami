@@ -1,4 +1,5 @@
 import { useFactory } from '@re-runes/react';
+import { useEffect, useRef } from 'react';
 import { type ApiError, action } from '@/lib/api.rune';
 import { waitForConnection } from '@/lib/online';
 
@@ -26,6 +27,18 @@ export function useWrite<In, Out>(send: (input: In) => Promise<Out>) {
     }),
   );
 
+  // The callbacks of one call are dropped once its component is gone, as TanStack Query dropped them: a
+  // closed dialog must not move the user when the answer comes (attack B1-1).
+  const gone = useRef(false);
+
+  useEffect(() => {
+    gone.current = false;
+
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+
   async function run(input: In): Promise<Out> {
     // Not `typeof write.run` as its type: React Compiler takes the `run` in it for this function, and
     // the function is then `undefined` in some renders (finding U-29).
@@ -42,5 +55,5 @@ export function useWrite<In, Out>(send: (input: In) => Promise<Out>) {
     return outcome.answer;
   }
 
-  return { run, pending: write.pending, error: (write.error ?? null) as ApiError | null };
+  return { run, mounted: () => !gone.current, pending: write.pending, error: (write.error ?? null) as ApiError | null };
 }

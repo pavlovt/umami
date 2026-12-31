@@ -29,11 +29,15 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
     try {
       answer = await write.run({ path, body: { ...data, ...params } });
     } catch (error) {
-      void options?.onError?.(error as ApiError);
+      if (write.mounted()) {
+        void options?.onError?.(error as ApiError);
+      }
       throw error;
     }
 
-    void options?.onSuccess?.(answer);
+    if (write.mounted()) {
+      void options?.onSuccess?.(answer);
+    }
 
     return answer;
   }
