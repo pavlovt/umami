@@ -381,7 +381,8 @@ test('teams: create, open and delete', async ({ page, context }) => {
 
 // Fails today, because of the app: TeamManage asks for /settings/teams, but deleting also refetches the
 // team, the 404 makes App.tsx call router.replace('/') and the user lands on /websites. When this
-// starts to pass, the app got better: remove the `fail`.
+// starts to pass on the dev server, the app got better: remove the `fail`. A production build passes it
+// today, so set SMOKE_PRODUCTION=1 when the suite runs against `next start`.
 test('teams: deleting a team returns to the list of teams', async ({ page, context }) => {
   const team = await api('/teams', await tokenFor(admin), { name: 'Smoke team to delete' });
   await signedIn(context);
@@ -394,7 +395,7 @@ test('teams: deleting a team returns to the list of teams', async ({ page, conte
   await expect.poll(() => new URL(page.url()).pathname).not.toBe('/');
   await page.waitForLoadState('networkidle');
   // Only this check may fail: an error before this line is a real failure.
-  test.fail(true, 'the 404 of the deleted team redirects to /websites');
+  test.fail(!process.env.SMOKE_PRODUCTION, 'the 404 of the deleted team redirects to /websites');
   expect(new URL(page.url()).pathname).toBe('/settings/teams');
 });
 
