@@ -1,7 +1,7 @@
 import { useCountryNames } from '@/components/hooks/useCountryNames';
 import { useRegionNames } from '@/components/hooks/useRegionNames';
-import { useApi } from '../useApi';
 import { useLocale } from '../useLocale';
+import { useResource } from '../useResource';
 
 export function useWebsiteValuesQuery({
   websiteId,
@@ -16,8 +16,6 @@ export function useWebsiteValuesQuery({
   endDate: Date;
   search?: string;
 }) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { locale } = useLocale();
   const { countryNames } = useCountryNames(locale);
   const { regionNames } = useRegionNames(locale);
@@ -49,15 +47,9 @@ export function useWebsiteValuesQuery({
     }
   };
 
-  return useQuery({
-    queryKey: ['websites:values', { websiteId, type, startDate, endDate, search }],
-    queryFn: () =>
-      get(`/websites/${websiteId}/values`, {
-        type,
-        startAt: +startDate,
-        endAt: +endDate,
-        search: getSearch(type, search),
-      }),
-    enabled: !!(websiteId && type && startDate && endDate),
-  });
+  return useResource(
+    `/websites/${websiteId}/values`,
+    { type, startAt: +startDate, endAt: +endDate, search: getSearch(type, search) },
+    { enabled: !!(websiteId && type && startDate && endDate) },
+  );
 }

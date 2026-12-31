@@ -1,20 +1,6 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import type { ResourceOptions } from '../useResource';
 
-export function useWebsitesQuery(params?: Record<string, any>, options?: ReactQueryOptions) {
-  const { get } = useApi();
-  const { modified } = useModified(`websites`);
-
-  return usePagedQuery({
-    queryKey: ['websites:admin', { modified, ...params }],
-    queryFn: pageParams => {
-      return get(`/admin/websites`, {
-        ...pageParams,
-        ...params,
-      });
-    },
-    ...options,
-  });
+export function useWebsitesQuery(params?: Record<string, any>, options?: ResourceOptions) {
+  return usePagedResource('/admin/websites', params, { tags: ['websites'], ...options });
 }

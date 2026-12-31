@@ -1,5 +1,5 @@
 import { ConfirmationForm } from '@/components/common/ConfirmationForm';
-import { useDeleteQuery, useMessages } from '@/components/hooks';
+import { useDeleteAction, useMessages } from '@/components/hooks';
 import { Trash } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
 
@@ -13,7 +13,7 @@ export function AnnotationDeleteButton({
   onSave?: () => void;
 }) {
   const { t, labels, messages } = useMessages();
-  const { mutateAsync, isPending, error, touch } = useDeleteQuery(
+  const { mutateAsync, isPending, error, touch } = useDeleteAction(
     `/websites/${websiteId}/annotations/${annotationId}`,
   );
 

@@ -10,8 +10,8 @@ import {
   TextField,
 } from '@umami/react-zen';
 import { startOfDay } from 'date-fns';
-import { useMemo, useState } from 'react';
-import { useLocale, useMessages, useTimezone, useUpdateQuery } from '@/components/hooks';
+import { useState } from 'react';
+import { useLocale, useMessages, useTimezone, useUpdateAction } from '@/components/hooks';
 
 export interface Annotation {
   id: string;
@@ -32,18 +32,15 @@ export function AnnotationEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
-  'use no memo';
   const { t, labels, messages, getErrorMessage } = useMessages();
   const { locale } = useLocale();
   const { toUtc, fromUtc } = useTimezone();
 
-  const initialDate = useMemo(
-    () => (annotation ? fromUtc(new Date(annotation.date)) : new Date()),
-    [annotation],
+  const [date, setDate] = useState<Date>(() =>
+    startOfDay(annotation ? fromUtc(new Date(annotation.date)) : new Date()),
   );
-  const [date, setDate] = useState<Date>(startOfDay(initialDate));
 
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     `/websites/${websiteId}/annotations${annotation ? `/${annotation.id}` : ''}`,
   );
 

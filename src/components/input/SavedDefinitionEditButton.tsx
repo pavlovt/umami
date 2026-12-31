@@ -13,7 +13,7 @@ import {
 import { type ReactNode, useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { useMessages } from '@/components/hooks';
-import { useDeleteQuery } from '@/components/hooks/queries/useDeleteQuery';
+import { useDeleteAction } from '@/components/hooks/queries/useDeleteAction';
 import { Edit, MoreHorizontal, Trash } from '@/components/icons';
 import { DialogButton } from './DialogButton';
 
@@ -45,7 +45,7 @@ export function SavedDefinitionEditButton({
   const { t, labels, messages } = useMessages();
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const { mutateAsync, touch } = useDeleteQuery(`/websites/${websiteId}/${type}s/${id}`);
+  const { mutateAsync, touch } = useDeleteAction(`/websites/${websiteId}/${type}s/${id}`);
 
   const handleAction = (id: any) => {
     if (id === 'edit') {

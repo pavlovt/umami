@@ -12,7 +12,7 @@ import {
 import {
   useLoginQuery,
   useMessages,
-  useUpdateQuery,
+  useUpdateAction,
   useUserTeamsQuery,
   useWebsite,
 } from '@/components/hooks';
@@ -30,7 +30,7 @@ export function WebsiteTransferForm({
   const { user } = useLoginQuery();
   const website = useWebsite();
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery(`/websites/${websiteId}/transfer`);
+  const { mutateAsync, error, isPending } = useUpdateAction(`/websites/${websiteId}/transfer`);
   const { data: teams, isLoading } = useUserTeamsQuery(user.id);
   const isTeamWebsite = !!website?.teamId;
 

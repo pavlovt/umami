@@ -12,7 +12,7 @@ import {
   TextField,
 } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
-import { useMessages, useUpdateQuery, useWebsiteCohortQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction, useWebsiteCohortQuery } from '@/components/hooks';
 import { ActionSelect } from '@/components/input/ActionSelect';
 import { DateFilter } from '@/components/input/DateFilter';
 import { FieldFilters } from '@/components/input/FieldFilters';
@@ -40,7 +40,7 @@ export function CohortEditForm({
     setCurrentMatch((data?.parameters as any)?.match || 'all');
   }, [data]);
 
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     `/websites/${websiteId}/segments${cohortId ? `/${cohortId}` : ''}`,
     {
       type: 'cohort',

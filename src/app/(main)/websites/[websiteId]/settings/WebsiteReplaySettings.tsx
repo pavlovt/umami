@@ -13,7 +13,7 @@ import {
 } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { EmptyPlaceholder } from '@/components/common/EmptyPlaceholder';
-import { useMessages, useSubscription, useUpdateQuery, useWebsite } from '@/components/hooks';
+import { useMessages, useSubscription, useUpdateAction, useWebsite } from '@/components/hooks';
 import { Video } from '@/components/icons';
 import { getRecorderConfig, type RecorderConfig } from '@/lib/recorder';
 
@@ -23,7 +23,7 @@ export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
   const website = useWebsite();
   const { t, labels, messages } = useMessages();
   const { hasFeature, cloudMode, isLoading } = useSubscription(website?.teamId);
-  const { mutateAsync, touch, toast, isPending } = useUpdateQuery(`/websites/${websiteId}`);
+  const { mutateAsync, touch, toast, isPending } = useUpdateAction(`/websites/${websiteId}`);
   const config = getRecorderConfig(website?.replayConfig);
 
   const [replayEnabled, setReplayEnabled] = useState(config.replayEnabled === true);

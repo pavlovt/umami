@@ -10,7 +10,12 @@ import {
   Loading,
   TextField,
 } from '@umami/react-zen';
-import { useGoalDefinitionQuery, useMessages, useMobile, useUpdateQuery } from '@/components/hooks';
+import {
+  useGoalDefinitionQuery,
+  useMessages,
+  useMobile,
+  useUpdateAction,
+} from '@/components/hooks';
 import { ActionSelect } from '@/components/input/ActionSelect';
 import { LookupField } from '@/components/input/LookupField';
 
@@ -28,7 +33,7 @@ export function GoalEditForm({
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
   const { data } = useGoalDefinitionQuery(websiteId, id);
-  const { mutateAsync, error, isPending, touch } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch } = useUpdateAction(
     `/websites/${websiteId}/goals${id ? `/${id}` : ''}`,
   );
 

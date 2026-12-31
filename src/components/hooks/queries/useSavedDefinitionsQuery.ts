@@ -1,37 +1,31 @@
 import type { Report } from '@/generated/prisma/client';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import { type ResourceOptions, useResource } from '../useResource';
 
 function useDefinitionsQuery(
   feature: 'funnels' | 'goals',
   websiteId: string,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  const { modified } = useModified(`websites:${feature}`);
-  const { get } = useApi();
-  return usePagedQuery({
-    queryKey: [`websites:${feature}`, { websiteId, modified }],
-    queryFn: params => get(`/websites/${websiteId}/${feature}`, params),
+  return usePagedResource(`/websites/${websiteId}/${feature}`, null, {
     enabled: !!websiteId,
+    tags: [`websites:${feature}`],
     ...options,
   });
 }
+
 function useDefinitionQuery(feature: 'funnels' | 'goals', websiteId: string, id: string) {
-  'use no memo';
-  const { modified } = useModified(`websites:${feature}`);
-  const { get, useQuery } = useApi();
-  return useQuery<Omit<Report, 'parameters'> & { parameters: any }>({
-    queryKey: [`websites:${feature}:definition`, { websiteId, id, modified }],
-    queryFn: () => get(`/websites/${websiteId}/${feature}/${id}`),
-    enabled: !!websiteId && !!id,
-  });
+  return useResource<Omit<Report, 'parameters'> & { parameters: any }>(
+    `/websites/${websiteId}/${feature}/${id}`,
+    null,
+    { enabled: !!websiteId && !!id, tags: [`websites:${feature}`] },
+  );
 }
-export function useFunnelsQuery({ websiteId }: { websiteId: string }, options?: ReactQueryOptions) {
+
+export function useFunnelsQuery({ websiteId }: { websiteId: string }, options?: ResourceOptions) {
   return useDefinitionsQuery('funnels', websiteId, options);
 }
-export function useGoalsQuery({ websiteId }: { websiteId: string }, options?: ReactQueryOptions) {
+export function useGoalsQuery({ websiteId }: { websiteId: string }, options?: ResourceOptions) {
   return useDefinitionsQuery('goals', websiteId, options);
 }
 export function useFunnelDefinitionQuery(websiteId: string, id: string) {

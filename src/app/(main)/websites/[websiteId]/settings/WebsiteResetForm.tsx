@@ -1,5 +1,5 @@
 import { TypeConfirmationForm } from '@/components/common/TypeConfirmationForm';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 
 const CONFIRM_VALUE = 'RESET';
 
@@ -13,7 +13,7 @@ export function WebsiteResetForm({
   onClose?: () => void;
 }) {
   const { t, labels } = useMessages();
-  const { mutateAsync, isPending, error } = useUpdateQuery(`/websites/${websiteId}/reset`);
+  const { mutateAsync, isPending, error } = useUpdateAction(`/websites/${websiteId}/reset`);
 
   const handleConfirm = async () => {
     await mutateAsync(null, {

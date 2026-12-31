@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
-import { useMessages, useUpdateQuery, useWebsiteSegmentQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction, useWebsiteSegmentQuery } from '@/components/hooks';
 import { FieldFilters } from '@/components/input/FieldFilters';
 import { PropertyFilters } from '@/components/property-data/PropertyFilters';
 import type { SessionPropertyFilter } from '@/lib/types';
@@ -40,7 +40,7 @@ export function SegmentEditForm({
     setCurrentMatch((data?.parameters as any)?.match || 'all');
   }, [data]);
 
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(
     `/websites/${websiteId}/segments${segmentId ? `/${segmentId}` : ''}`,
     {
       type: 'segment',

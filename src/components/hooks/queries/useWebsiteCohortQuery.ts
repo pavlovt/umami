@@ -1,22 +1,13 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-
+import { type ResourceOptions, useResource } from '../useResource';
 export function useWebsiteCohortQuery(
   websiteId: string,
   cohortId: string,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified(`cohorts`);
-
-  return useQuery({
-    queryKey: ['website:cohorts', { websiteId, cohortId, modified }],
-    queryFn: () => get(`/websites/${websiteId}/segments/${cohortId}`),
+  return useResource(`/websites/${websiteId}/segments/${cohortId}`, null, {
     enabled: !!(websiteId && cohortId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    tags: ['cohorts'],
     ...options,
   });
 }

@@ -1,22 +1,13 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-
+import { type ResourceOptions, useResource } from '../useResource';
 export function useWebsiteAnnotationsQuery(
   websiteId: string,
   params?: Record<string, string | number>,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified(`annotations`);
-
-  return useQuery({
-    queryKey: ['website:annotations', { websiteId, modified, ...params }],
-    queryFn: () => get(`/websites/${websiteId}/annotations`, params),
+  return useResource(`/websites/${websiteId}/annotations`, params, {
     enabled: !!websiteId,
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    tags: ['annotations'],
     ...options,
   });
 }

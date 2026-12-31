@@ -12,7 +12,7 @@ vi.mock('@/components/hooks', () => ({
     messages,
     getErrorMessage: () => undefined,
   }),
-  useUpdateQuery: () => ({
+  useUpdateAction: () => ({
     mutateAsync: vi.fn(),
     error: undefined,
     isPending: false,
