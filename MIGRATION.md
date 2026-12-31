@@ -303,3 +303,25 @@ events; `useResource` does not pass it. The `invalidateQueries` of `['2fa-status
 - `useUpdateAction` got `reset` (finding U-17) and `onError`.
 - `'use no memo'` stays in `App`, `TeamsButton`, `UserButton`, `TeamMemberAddForm` and `LoginTwoFactorPage`: compiled,
   the build fails (a write to `window.location`, a `?.` or `??` in a `try`, a member expression as a default value).
+
+## U4, batch 3 (done 2026-12-31): the report data of a website
+
+The report hooks (by `useAnalyticsQuery`), stats, pageviews, metrics, revenue, event and session data, saved
+definitions, cohorts, segments, annotations, weekly traffic, website values, the admin list of websites, the two
+2FA status hooks (`useResource` got `refetchOnFocus`) and the writes of these pages are on torioki. No new finding
+about the libraries.
+
+**Left on TanStack Query**
+
+- `usePerformanceChartQuery` and `usePerformanceMetricsQuery`: the page reads `isPlaceholderData`. torioki's query
+  has `stale`, which `useResource` does not pass. They take their parameters from `useAnalyticsParameters`.
+- `useEventStatsQuery` (`select`); `useGoogleAdsQuery`, `useSearchConsoleQuery`, `useAdsConnectionsQuery` and
+  `GoogleAdsPage` (another server, with `httpGet`).
+- The report options of `BoardComponentSelect` (one query of several GETs: no example in the pattern).
+- The errors pages, and `ExportButton` (a bare `get` in a handler).
+- Batch 4: events list, sessions, replays, realtime, and their writes (`SessionDeleteButton`).
+
+**`'use no memo'`** is out of what was ported. With it gone, `next build` refused a `useMemo` in
+`AnnotationEditForm` and in `useWebsiteListChartsQuery`; both were taken out.
+
+**A difference:** the cohort and segment lists no longer send the query context of TanStack Query as parameters.
