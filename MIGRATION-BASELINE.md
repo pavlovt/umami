@@ -19,6 +19,22 @@ The last five rows are from `migration/measure.mjs` and the smoke config, with t
 
 ## App behaviour found before any change
 
-- Deleting a team lands on `/websites` instead of `/settings/teams` on the dev server: the deleted team is
-  refetched, answers 404, and `src/app/(main)/App.tsx` redirects. It did not happen on the production build
-  (6 runs). The smoke flow expects the failure unless `SMOKE_PRODUCTION=1`.
+- Deleting a team can land on `/websites` instead of `/settings/teams`: the deleted team is refetched while
+  still shown, answers 404, and `src/app/(main)/App.tsx` redirects. It happened every time on the dev server.
+  On a production build the first 6 runs did not show it, but later alternating runs did (master 21 of 30, the
+  port before the fix 24 of 30), so it is a race that is older than the port. Fixed on `re-runes` (404885fbf).
+
+## After the port (U6)
+
+| Check | Before | After |
+| :--- | :--- | :--- |
+| Tests (`vitest run`) | 1559 pass | 1602 pass, 2 expected failures (U-5, U-7) |
+| Type check, build | pass | pass |
+| Lint (`biome lint .`) | 9 errors, 14 warnings, 8 infos | the same |
+| All client JS | 5110 KB, 1553 KB gzip | 5962 KB, 1917 KB gzip |
+| JS of a website's overview | 3290 KB, 977 KB transferred | 3537 KB, 1073 KB transferred |
+| Time to a filled overview, median | 813 ms | 806 ms |
+| Heap before and after 200 navigations | 24.5, 30.5 MB | 27.6, 31.5 MB |
+
+`src/` without tests: 238 files changed, 1974 lines added, 2397 removed. The measurements were taken before
+404885fbf, on the local builds of the libraries.
