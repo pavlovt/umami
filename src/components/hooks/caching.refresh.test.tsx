@@ -1,6 +1,8 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import {
+  useBoardQuery,
+  useDashboardQuery,
   useActiveUsersQuery,
   useRealtimeQuery,
   useSubscription,
@@ -81,7 +83,7 @@ test('F4 the subscription: a component that comes later does not ask, however ol
 
 // Port: it asks again. `refetchOnMount: false` became a `staleTime` of 5 minutes, and an answer that
 // is on the screen for longer than that is old.
-test.fails('F4b the subscription: also after more than 5 minutes a component that comes later does not ask', async () => {
+test('F4b the subscription: also after more than 5 minutes a component that comes later does not ask', async () => {
   setUser({ id: 'u' });
   const [a, b] = [0, 1].map(() => probe(() => ({ ...useSubscription(), data: undefined })));
   const app = await open([<a.Probe key="a" />], { cloud: true });
@@ -103,6 +105,22 @@ test('F5 the connection is back: an old answer is asked for once by all who show
   await reconnect();
   expect(requests()).toHaveLength(2);
   expect([a.last.n, b.last.n]).toEqual([2, 2]);
+});
+
+// Review D1: `BoardProvider` and `DashboardProvider` copy the answer into what is edited when it is another
+// object. An equal answer has to be the same one, or a refresh takes the edits that are not saved.
+test('F5b the connection is back: an equal answer of a board or the dashboard is the object it was', async () => {
+  server.data = { id: 'b', name: 'Board', parameters: { rows: [{ id: 'r', columns: [] }] } };
+  const [a, b] = [probe(() => useBoardQuery('b')), probe(() => useDashboardQuery())];
+  await open([<a.Probe key="a" />, <b.Probe key="b" />]);
+  const before = [a.last.data, b.last.data];
+  await go(61_000);
+  await reconnect();
+
+  expect(requests()).toHaveLength(4);
+  expect([a.last.fetching, b.last.fetching]).toEqual([false, false]);
+  expect(a.last.data).toBe(before[0]);
+  expect(b.last.data).toBe(before[1]);
 });
 
 test('F6 the connection is back: what is not enabled, or not on a page any more, asks for nothing', async () => {

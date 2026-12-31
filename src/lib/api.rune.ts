@@ -88,7 +88,9 @@ export const api = createClient({
   baseURL,
   headers: getHeaders,
   // The answer of a share is another than the user's for the same address.
-  cache: { vary: [SHARE_TOKEN_HEADER] },
+  // No limit on the length of an answer that is kept, as there was none: the events of a replay are
+  // longer than the 2,000,000 characters of torioki.
+  cache: { vary: [SHARE_TOKEN_HEADER], maxBodySize: Number.MAX_SAFE_INTEGER },
   // As `src/lib/fetch`: the browser asks the server each time. Not `cache: 'no-cache'` of the
   // client, which would also make every `staleTime` of a call void.
   fetch: fetchOnline,

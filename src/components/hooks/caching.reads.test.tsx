@@ -63,7 +63,7 @@ test('R3 back on a page within 60 s sends no request and shows the answer', asyn
 
 // Port: a loader is rendered first (`- 1`). A `resource` begins empty in each component and reads the
 // cache of torioki after its first render, also when the answer there is fresh.
-test.fails('R3b back on a page within 60 s: the answer is there in the first render, no loader before it', async () => {
+test('R3b back on a page within 60 s: the answer is there in the first render, no loader before it', async () => {
   const a = session('1');
   const app = await open(<a.Probe />);
   await app.show(null);
@@ -87,7 +87,7 @@ test('R4 back on a page after 60 s: one request, and the new answer is shown', a
 
 // Port: a loader until the new answer is there. A `resource` is given nothing for an answer that is
 // older than its `staleTime`, though torioki still has it.
-test.fails('R4b back on a page after 60 s: the old answer is on the screen while the new one is under way', async () => {
+test('R4b back on a page after 60 s: the old answer is on the screen while the new one is under way', async () => {
   const a = session('1');
   const app = await open(<a.Probe />);
   await app.show(null);
@@ -122,7 +122,7 @@ test('R6 other values are another answer, and the first one is still there on th
 });
 
 // Port: a loader is rendered between the two, as in R3b.
-test.fails('R6b a filter that is changed back: its answer is there at once, no loader before it', async () => {
+test('R6b a filter that is changed back: its answer is there at once, no loader before it', async () => {
   let id = '1';
   const a = probe(() => useWebsiteSessionQuery('w', id));
   const app = await open(<a.Probe key="a" />);
@@ -179,7 +179,7 @@ test('R9 a failure is asked once, and again by the next page that needs it', asy
 });
 
 // Port: the error with no data, as the old answer is not given to a new component (R4b).
-test.fails('R10 a refresh that fails leaves the answer on the screen, with the error', async () => {
+test('R10 a refresh that fails leaves the answer on the screen, with the error', async () => {
   const a = session('1');
   const app = await open(<a.Probe />);
   await app.show(null);
@@ -191,7 +191,7 @@ test.fails('R10 a refresh that fails leaves the answer on the screen, with the e
 });
 
 // Port: nothing is shown. `when` is false, so a `resource` never looks in the cache.
-test.fails('R11 a hook that is not enabled shows what is kept, and asks for nothing', async () => {
+test('R11 a hook that is not enabled shows what is kept, and asks for nothing', async () => {
   const a = probe(() => useWebsiteQuery('w'));
   const b = probe(() => useWebsiteQuery('w', { enabled: false }));
   await open([<a.Probe key="a" />]).then(app => app.show([<b.Probe key="b" />]));
@@ -212,7 +212,7 @@ test('R12 an answer is not kept for longer than 5 minutes after the page was lef
 });
 
 // Port: a loader, as in R4b: of the 5 minutes only the 60 s of `staleTime` can be seen.
-test.fails('R12b an answer is kept for 5 minutes after the page was left: after 4.5 it is shown at once', async () => {
+test('R12b an answer is kept for 5 minutes after the page was left: after 4.5 it is shown at once', async () => {
   const a = session('1');
   const app = await open(<a.Probe />);
   await app.show(null);
@@ -224,7 +224,7 @@ test.fails('R12b an answer is kept for 5 minutes after the page was left: after 
 });
 
 // Port: a loader, as in R4b.
-test.fails('R13 a page that was open for 6 minutes and is left for a moment shows its answer at once', async () => {
+test('R13 a page that was open for 6 minutes and is left for a moment shows its answer at once', async () => {
   const a = session('1');
   const app = await open(<a.Probe />);
   await go(6 * 60_000);
@@ -248,7 +248,7 @@ test('R14 a component that comes after 6 minutes asks once, and the one beside i
 });
 
 // Port: a loader in the new component, beside the answer in the other one, as in R4b.
-test.fails('R14b a component that comes after 6 minutes shows what the one beside it shows, while it asks', async () => {
+test('R14b a component that comes after 6 minutes shows what the one beside it shows, while it asks', async () => {
   const [a, b] = [session('1'), session('1')];
   const app = await open(<a.Probe key="a" />);
   await go(6 * 60_000);
@@ -259,7 +259,7 @@ test.fails('R14b a component that comes after 6 minutes shows what the one besid
 });
 
 // Port: another object each time: torioki has no `structuralSharing`.
-test.fails('R15 a refresh with an equal answer gives the same object, so nothing that depends on it runs again', async () => {
+test('R15 a refresh with an equal answer gives the same object, so nothing that depends on it runs again', async () => {
   server.data = { list: [{ id: 1 }] };
   const a = session('1');
   const app = await open(<a.Probe />);
@@ -350,7 +350,7 @@ test('R22 an empty list is kept as any other', async () => {
 
 // Port: 2 requests. torioki does not keep an answer above its `maxBodySize` of 2,000,000 characters, and
 // `src/lib/api.rune.ts` does not set another.
-test.fails('R23 a long answer (over 2 million characters, as a replay can be) is kept as any other', async () => {
+test('R23 a long answer (over 2 million characters, as a replay can be) is kept as any other', async () => {
   server.data = { n: 1, events: 'x'.repeat(2_100_000) };
   const a = session('1');
   const app = await open(<a.Probe />);

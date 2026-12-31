@@ -26,7 +26,7 @@ export function useSubscription(teamId?: string | null) {
     {
       enabled,
       // Cached data is reused when a page mounts, for as long as it is kept.
-      staleTime: 5 * 60 * 1000,
+      refetchOnMount: false,
     },
   );
 
