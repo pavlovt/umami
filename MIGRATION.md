@@ -156,3 +156,10 @@ of before are applied, bad or empty stored values give the defaults, the store d
 tab is not followed, the clock format follows a stored setting, rows of replays keep their identity. New:
 `useModified.test.ts`, `useGlobalState.test.ts`. The mocks of `@/store/app` in `useApi.test.ts` and
 `useSubscription.test.ts` give an `app` object.
+
+**Checks after U2:** type check 0 errors; `eslint src` clean; `biome lint .` as in the baseline (9 errors, 14 warnings,
+8 infos); `next build --turbo` succeeds; the smoke flows pass on the dev server (18). Tests: 199 files, 1584 pass, 1 is an expected failure (`test.fails`, finding U-5) and 1
+fails: `Journey.test.tsx`, which U2 did not touch (finding U-7, left so). Not run: the smoke flows on the
+production build (`SMOKE_PRODUCTION=1`); the update notice (it shows only in a production build), and the rows
+and columns of the board editor by hand: the smoke flow "boards: create, edit and delete" passes, and whether it
+adds or removes a row or a column was not looked at.
