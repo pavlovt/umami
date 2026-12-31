@@ -29,6 +29,8 @@ works, but the code got worse, or the docs led the wrong way).
 | U-21 | bug | re-runes (local build) | no (not used) | `keyed`: a family that is not itself an exported constant (in an object, or given by a function) never loads in a component |
 | U-22 | bug | torioki or re-runes (local build) | yes: `keyed` is not used in the helper | An answer that was dropped while nobody read it is given by the first render as settled: `loading` is `false`, then `true` |
 | U-23 | rough | torioki, re-runes (local build) | no (not used) | A shared or `keyed` resource does not see `vary`: the answer for one header value is shown under another |
+| U-24 | rough | re-runes | yes: the package pins the exact versions | A library built with the plugin imports `@re-runes/react/internal`; no page says how to publish one |
+| U-25 | rough | torioki (local build) | no | `torioki` asks for `@re-runes/*` `>=0.20.0` as peers, the local builds are 0.19.0 |
 
 ## Versions
 
@@ -397,3 +399,19 @@ pages say.
 
 No use in this app: no hook asks for more of a list (no `useInfiniteQuery`, `fetchNextPage` or "load more" in `src`); every list has numbered pages in the
 URL, where one page takes the place of another. Nothing was added.
+
+## U-24: a published library of rune files (rough)
+
+- **Library:** re-runes. **App file:** `tsup.config.js` (`build:components`).
+- **What happens:** plugins leave `node_modules` alone, so a package has to ship compiled. With `@re-runes/react/esbuild` in `esbuildPlugins` it does,
+  and it works. The result imports `@re-runes/react/internal` (225 import lines). The docs list that entry's names and say nothing about building a
+  package: which versions of re-runes compiled code works with is not said, and the plugin pages speak of apps.
+- **Done here:** `peerDependencies` with exact versions (`package.components.json` and the list in `scripts/bump-components.js`, which is the one
+  that reaches `dist/package.json`).
+- **What would make it plain:** a page on publishing a library, with the peer range that compiled output supports.
+
+## U-25: the peer range of torioki does not take the local re-runes (rough)
+
+- **Library:** torioki (local build). Its `peerDependencies` ask for `@re-runes/core`, `react` >= 0.20.0; the builds beside it are numbered 0.19.0.
+  A consumer of the components package who installs both gets a peer warning (an error under strict peers). Read from the manifests; no install
+  of the built package was run.

@@ -26,6 +26,13 @@ const defaultPackage = {
     thenby: '^1.3.4',
     uuid: '^11.1.0',
   },
+  // Exact versions: the compiled rune files of the build import @re-runes/react/internal.
+  peerDependencies: {
+    '@re-runes/core': '0.19.0',
+    '@re-runes/react': '0.19.0',
+    react: '^19.0.0',
+    'torioki': '0.31.1',
+  },
 };
 
 if (!fs.existsSync(distDir)) {

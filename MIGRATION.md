@@ -13,7 +13,12 @@ token and the website shares (hooks, writes, components). See "U4, batch 2" belo
 
 **U4, batches 3 and 4 done:** the report data of a website; events, sessions, replays and errors. See below.
 
-**Not started:** the rest of U4, U5, U6, B, R1.
+**U5 done:** the components package. `tsup.config.js` compiles the rune files (without the plugin the first render throws "$state ran without being
+compiled"), puts `'use client'` on the bundle, and builds the declarations again (they failed on TypeScript 6, by tsup's own `baseUrl`, not by the
+port). Run `tsup` itself: `build:components` first changes the version from what npm has. Checked: a consumer in jsdom read and wrote a store and
+loaded a resource from the built `index.js`. U-24 and U-25.
+
+**Not started:** the rest of U4, U6, B, R1.
 
 **Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
 One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
