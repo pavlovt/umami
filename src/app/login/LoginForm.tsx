@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { Logo } from '@/components/svg';
 import { setClientAuthToken } from '@/lib/client';
 import { consumeReturnUrl } from '@/lib/return-url';
@@ -19,7 +19,7 @@ import { setUser } from '@/store/app.rune';
 export function LoginForm() {
   const { t, labels, getErrorMessage } = useMessages();
   const router = useRouter();
-  const { mutateAsync, error } = useUpdateQuery('/auth/login');
+  const { mutateAsync, error } = useUpdateAction('/auth/login');
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

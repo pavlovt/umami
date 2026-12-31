@@ -8,7 +8,7 @@ import {
   TextField,
 } from '@umami/react-zen';
 import { IconLabel } from '@/components/common/IconLabel';
-import { useMessages, useTeam, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useTeam, useUpdateAction } from '@/components/hooks';
 import { RefreshCw } from '@/components/icons';
 import { getRandomChars } from '@/lib/generate';
 
@@ -28,7 +28,7 @@ export function TeamEditForm({
   const team = useTeam();
   const { t, labels, messages, getErrorMessage } = useMessages();
 
-  const { mutateAsync, error, isPending, touch, toast } = useUpdateQuery(`/teams/${teamId}`);
+  const { mutateAsync, error, isPending, touch, toast } = useUpdateAction(`/teams/${teamId}`);
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

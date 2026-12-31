@@ -1,16 +1,15 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Column, Row, Switch, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
 import {
   useMessages,
   useTeamQuery,
   useTwoFactorStatusQuery,
-  useUpdateQuery,
+  useUpdateAction,
 } from '@/components/hooks';
+import { api } from '@/lib/api.rune';
 
 export function TeamTwoFactorSettings({ teamId }: { teamId: string }) {
   const { t, labels, messages } = useMessages();
-  const queryClient = useQueryClient();
 
   const { data: globalStatus } = useTwoFactorStatusQuery(true);
   const isConfigured = globalStatus?.isConfigured;
@@ -18,13 +17,13 @@ export function TeamTwoFactorSettings({ teamId }: { teamId: string }) {
   const showConfigurationError = isConfigured === false;
 
   const { data: teamData } = useTeamQuery(teamId);
-  const { mutateAsync: setTeamRequired } = useUpdateQuery(`/admin/teams/${teamId}/2fa`);
+  const { mutateAsync: setTeamRequired } = useUpdateAction(`/admin/teams/${teamId}/2fa`);
 
   const twoFactorRequired = !!(teamData as any)?.twoFactorRequired;
 
   const handleToggle = async (value: boolean) => {
     await setTeamRequired({ required: value });
-    queryClient.invalidateQueries({ queryKey: ['teams', { teamId }] });
+    void api.invalidate({ tags: [`teams:${teamId}`] });
   };
 
   const isToggleDisabled = isGlobalRequired || (!isConfigured && !twoFactorRequired);

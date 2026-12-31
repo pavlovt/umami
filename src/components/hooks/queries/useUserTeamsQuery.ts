@@ -1,16 +1,8 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
 
 export function useUserTeamsQuery(userId: string) {
-  const { get } = useApi();
-  const { modified } = useModified(`teams`);
-
-  return usePagedQuery({
-    queryKey: ['teams', { userId, modified }],
-    queryFn: params => {
-      return get(`/users/${userId}/teams`, params);
-    },
+  return usePagedResource(`/users/${userId}/teams`, null, {
     enabled: !!userId,
+    tags: ['teams'],
   });
 }

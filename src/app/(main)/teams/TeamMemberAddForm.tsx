@@ -7,7 +7,7 @@ import {
   ListItem,
   Select,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { UserSelect } from '@/components/input/UserSelect';
 import { ROLES } from '@/lib/constants';
 
@@ -24,7 +24,7 @@ export function TeamMemberAddForm({
 }) {
   'use no memo';
   const { t, labels, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery(`/teams/${teamId}/users`);
+  const { mutateAsync, error, isPending } = useUpdateAction(`/teams/${teamId}/users`);
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

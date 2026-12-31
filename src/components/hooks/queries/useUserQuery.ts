@@ -1,18 +1,10 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { type ResourceOptions, useResource } from '../useResource';
 
-export function useUserQuery(userId: string, options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified(`user:${userId}`);
-
-  return useQuery({
-    queryKey: ['users', { userId, modified }],
-    queryFn: () => get(`/users/${userId}`),
+export function useUserQuery(userId: string, options?: ResourceOptions) {
+  return useResource(`/users/${userId}`, null, {
     enabled: !!userId,
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    tags: [`user:${userId}`],
     ...options,
   });
 }

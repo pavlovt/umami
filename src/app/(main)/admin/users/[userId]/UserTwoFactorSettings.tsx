@@ -16,13 +16,14 @@ import { Badge } from '@/components/common/Badge';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { TypeConfirmationForm } from '@/components/common/TypeConfirmationForm';
 import {
-  useDeleteQuery,
+  useDeleteAction,
   useMessages,
   useTwoFactorStatusQuery,
   useTwoFactorUserStatusQuery,
-  useUpdateQuery,
+  useUpdateAction,
   useUserQuery,
 } from '@/components/hooks';
+import { api } from '@/lib/api.rune';
 
 const CONFIRM_VALUE = 'RESET';
 
@@ -39,19 +40,19 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
   const { data: userTfaData } = useTwoFactorUserStatusQuery(userId);
   const { data: userData } = useUserQuery(userId);
 
-  const { mutateAsync: setUserRequired } = useUpdateQuery(`/admin/users/${userId}/2fa`);
+  const { mutateAsync: setUserRequired } = useUpdateAction(`/admin/users/${userId}/2fa`);
   const {
     mutateAsync: resetUserTwoFactor,
     isPending: isResetting,
     error: resetError,
-  } = useDeleteQuery(`/admin/users/${userId}/2fa`);
+  } = useDeleteAction(`/admin/users/${userId}/2fa`);
 
   const twoFactorEnabled = !!(userTfaData as any)?.isEnabled;
   const twoFactorRequired = !!(userData as any)?.twoFactorRequired;
 
   const handleToggle = async (value: boolean) => {
     await setUserRequired({ required: value });
-    queryClient.invalidateQueries({ queryKey: ['users', { userId }] });
+    void api.invalidate({ tags: [`user:${userId}`] });
   };
 
   const isToggleDisabled = isGlobalRequired || (!isConfigured && !twoFactorRequired);

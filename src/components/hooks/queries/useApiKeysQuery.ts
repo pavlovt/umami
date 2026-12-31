@@ -1,5 +1,4 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { useResource } from '../useResource';
 
 export interface ApiKeyData {
   id: string;
@@ -10,12 +9,5 @@ export interface ApiKeyData {
 }
 
 export function useApiKeysQuery() {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified('api-keys');
-
-  return useQuery<ApiKeyData[]>({
-    queryKey: ['api-keys', { modified }],
-    queryFn: () => get('/me/api-keys'),
-  });
+  return useResource<ApiKeyData[]>('/me/api-keys', null, { tags: ['api-keys'] });
 }

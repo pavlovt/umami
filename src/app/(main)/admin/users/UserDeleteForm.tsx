@@ -1,5 +1,5 @@
 import { AlertDialog, Row } from '@umami/react-zen';
-import { useDeleteQuery, useMessages, useModified } from '@/components/hooks';
+import { useDeleteAction, useMessages, useModified } from '@/components/hooks';
 
 export function UserDeleteForm({
   userId,
@@ -13,7 +13,7 @@ export function UserDeleteForm({
   onClose?: () => void;
 }) {
   const { messages, labels, t } = useMessages();
-  const { mutateAsync } = useDeleteQuery(`/users/${userId}`);
+  const { mutateAsync } = useDeleteAction(`/users/${userId}`);
   const { touch } = useModified();
 
   const handleConfirm = async () => {

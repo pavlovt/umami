@@ -20,6 +20,7 @@ works, but the code got worse, or the docs led the wrong way).
 | U-12 | bug | torioki, re-runes | no | A bound `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh by the `staleTime` of the call |
 | U-13 | rough | torioki | no | `run` of an action never rejects, and gives `undefined` for a failure |
 | U-14 | rough | torioki | no (a DELETE drops nothing) | A page that deletes what it shows asks for it again; a resource has no `stop()` |
+| U-17 | cannot replace | torioki | no (the helper remembers the error that was put away) | An `action` has no `reset()`: its error stays until the next run |
 
 No finding about re-runes in U1 (U-5 to U-10 are of U2): `withReRunes`, the ESLint plugin and the Vite plugin for Vitest worked as their
 pages say.
@@ -279,3 +280,13 @@ pages say.
   and smoke flows passed with it. A form ported from `useEffect` with `useState` needs a look in the browser.
 - **Test:** none.
 - **Done:** `share?.slug`, `share?.parameters`.
+
+## U-17: an `action` has no `reset()` (cannot replace)
+
+- **Library:** torioki. **App files:** `useUpdateAction.ts`, `TwoFactorDisableModal.tsx`.
+- **What happened:** U4 batch 2. `reset()` of a mutation of TanStack Query clears its error; the dialog that turns
+  two-factor off calls it when the code is typed again. `Action` has `run`, `pending` and `error` only (a `stream` has
+  `reset`). The error stays until the next run.
+- **Smallest input:** `action(api, ...)` whose run failed: there is no call that empties `error`.
+- **Test:** none. Checked in the browser, with the answer of the API mocked: the error goes when the code changes.
+- **Done:** `useUpdateAction` gives a `reset` that keeps the error that was put away, and gives `null` for it.

@@ -1,17 +1,5 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
 
 export function useUsersQuery() {
-  const { get } = useApi();
-  const { modified } = useModified(`users`);
-
-  return usePagedQuery({
-    queryKey: ['users:admin', { modified }],
-    queryFn: (pageParams: any) => {
-      return get('/admin/users', {
-        ...pageParams,
-      });
-    },
-  });
+  return usePagedResource('/admin/users', null, { tags: ['users'] });
 }

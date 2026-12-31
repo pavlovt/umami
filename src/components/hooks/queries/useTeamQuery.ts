@@ -1,18 +1,10 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { type ResourceOptions, useResource } from '../useResource';
 
-export function useTeamQuery(teamId: string, options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified(`teams:${teamId}`);
-
-  return useQuery({
-    queryKey: ['teams', { teamId, modified }],
-    queryFn: () => get(`/teams/${teamId}`),
+export function useTeamQuery(teamId: string, options?: ResourceOptions) {
+  return useResource(`/teams/${teamId}`, null, {
     enabled: !!teamId,
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    tags: [`teams:${teamId}`],
     ...options,
   });
 }

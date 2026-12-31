@@ -6,11 +6,11 @@ import {
   FormSubmitButton,
   TextField,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 
 export function TeamJoinForm({ onSave, onClose }: { onSave: () => void; onClose: () => void }) {
   const { t, labels, getErrorMessage } = useMessages();
-  const { mutateAsync, error, touch } = useUpdateQuery('/teams/join');
+  const { mutateAsync, error, touch } = useUpdateAction('/teams/join');
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

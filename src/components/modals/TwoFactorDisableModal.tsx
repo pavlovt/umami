@@ -14,7 +14,7 @@ import {
 import { useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { OtpInput } from '@/components/common/OtpInput';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 
 interface TwoFactorDisableModalProps {
   onClose: () => void;
@@ -24,7 +24,7 @@ interface TwoFactorDisableModalProps {
 export function TwoFactorDisableModal({ onClose, onSuccess }: TwoFactorDisableModalProps) {
   const { t, labels, messages, getErrorMessage } = useMessages();
   const [otpValue, setOtpValue] = useState('');
-  const { mutateAsync: disable, error, isPending, reset } = useUpdateQuery('/2fa/disable');
+  const { mutateAsync: disable, error, isPending, reset } = useUpdateAction('/2fa/disable');
 
   const handleSubmit = async (data: any) => {
     await disable({ password: data.password, token: otpValue }, { onSuccess }).catch(() => {});

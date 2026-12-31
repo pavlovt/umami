@@ -10,7 +10,7 @@ vi.mock('@/components/hooks', async () => {
 
   return {
     ...actual,
-    useUpdateQuery: () => ({ mutateAsync: mockMutateAsync, error: null, isPending: false }),
+    useUpdateAction: () => ({ mutateAsync: mockMutateAsync, error: null, isPending: false }),
   };
 });
 

@@ -1,14 +1,14 @@
 'use client';
+import { useQueryClient } from '@tanstack/react-query';
 import { Column, Row, Switch, Text } from '@umami/react-zen';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Panel } from '@/components/common/Panel';
-import { useMessages, useUpdateQuery, useTwoFactorStatusQuery } from '@/components/hooks';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMessages, useTwoFactorStatusQuery, useUpdateAction } from '@/components/hooks';
 
 export function AdminSecurityPage() {
   const { t, labels, messages } = useMessages();
   const { data: status, isLoading } = useTwoFactorStatusQuery(true);
-  const { mutateAsync: setGlobal } = useUpdateQuery('/admin/2fa/global');
+  const { mutateAsync: setGlobal } = useUpdateAction('/admin/2fa/global');
   const queryClient = useQueryClient();
 
   const isConfigured = status?.isConfigured;

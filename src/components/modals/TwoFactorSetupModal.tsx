@@ -20,7 +20,7 @@ import { LucideCopy } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { OtpInput } from '@/components/common/OtpInput';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import styles from './TwoFactorSetupModal.module.css';
 import { TwoFactorSuccessModal } from './TwoFactorSuccessModal';
 
@@ -66,9 +66,9 @@ export function TwoFactorSetupModal({ required, onClose }: TwoFactorSetupModalPr
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 
   const queryClient = useQueryClient();
-  const { mutate: initiate } = useUpdateQuery('/2fa/setup/initiate');
-  const { mutateAsync: confirm, isPending: isConfirming } = useUpdateQuery('/2fa/setup/confirm');
-  const { mutate: cancel } = useUpdateQuery('/2fa/setup/cancel');
+  const { mutate: initiate } = useUpdateAction('/2fa/setup/initiate');
+  const { mutateAsync: confirm, isPending: isConfirming } = useUpdateAction('/2fa/setup/confirm');
+  const { mutate: cancel } = useUpdateAction('/2fa/setup/cancel');
 
   useEffect(() => {
     initiate(

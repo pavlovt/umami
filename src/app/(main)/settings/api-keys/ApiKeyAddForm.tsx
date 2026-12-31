@@ -13,12 +13,12 @@ import {
 } from '@umami/react-zen';
 import { useState } from 'react';
 import { CopyButton } from '@/components/common/CopyButton';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { AlertTriangle } from '@/components/icons';
 
 export function ApiKeyAddForm({ onSave, onClose }: { onSave: () => void; onClose: () => void }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery('/me/api-keys');
+  const { mutateAsync, error, isPending } = useUpdateAction('/me/api-keys');
   const [createdKey, setCreatedKey] = useState<string | null>(null);
 
   const handleSubmit = async (data: any) => {

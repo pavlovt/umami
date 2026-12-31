@@ -1,5 +1,5 @@
 import { ConfirmationForm } from '@/components/common/ConfirmationForm';
-import { useDeleteQuery, useMessages, useModified } from '@/components/hooks';
+import { useDeleteAction, useMessages, useModified } from '@/components/hooks';
 
 export function TeamLeaveForm({
   teamId,
@@ -15,7 +15,7 @@ export function TeamLeaveForm({
   onClose: () => void;
 }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useDeleteQuery(`/teams/${teamId}/users/${userId}`);
+  const { mutateAsync, error, isPending } = useDeleteAction(`/teams/${teamId}/users/${userId}`);
   const { touch } = useModified();
 
   const handleConfirm = async () => {

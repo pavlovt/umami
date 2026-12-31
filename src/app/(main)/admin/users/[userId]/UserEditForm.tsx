@@ -8,7 +8,7 @@ import {
   Select,
   TextField,
 } from '@umami/react-zen';
-import { useLoginQuery, useMessages, useUpdateQuery, useUser } from '@/components/hooks';
+import { useLoginQuery, useMessages, useUpdateAction, useUser } from '@/components/hooks';
 import { ROLES } from '@/lib/constants';
 
 export function UserEditForm({ userId, onSave }: { userId: string; onSave?: () => void }) {
@@ -16,7 +16,7 @@ export function UserEditForm({ userId, onSave }: { userId: string; onSave?: () =
   const user = useUser();
   const { user: login } = useLoginQuery();
 
-  const { mutateAsync, error, toast, touch } = useUpdateQuery(`/users/${userId}`);
+  const { mutateAsync, error, toast, touch } = useUpdateAction(`/users/${userId}`);
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

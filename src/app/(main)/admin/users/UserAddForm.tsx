@@ -9,11 +9,11 @@ import {
   Select,
   TextField,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { ROLES } from '@/lib/constants';
 
 export function UserAddForm({ onSave, onClose }) {
-  const { mutateAsync, error, isPending } = useUpdateQuery(`/users`);
+  const { mutateAsync, error, isPending } = useUpdateAction(`/users`);
   const { t, labels, messages, getErrorMessage } = useMessages();
 
   const handleSubmit = async (data: any) => {

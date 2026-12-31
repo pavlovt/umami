@@ -7,7 +7,7 @@ import {
   ListItem,
   Select,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { ROLES } from '@/lib/constants';
 
 export function TeamMemberEditForm({
@@ -23,7 +23,7 @@ export function TeamMemberEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
-  const { mutateAsync, error, isPending } = useUpdateQuery(`/teams/${teamId}/users/${userId}`);
+  const { mutateAsync, error, isPending } = useUpdateAction(`/teams/${teamId}/users/${userId}`);
   const { t, labels, getErrorMessage } = useMessages();
 
   const handleSubmit = async (data: any) => {

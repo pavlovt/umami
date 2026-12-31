@@ -6,7 +6,7 @@ import {
   FormSubmitButton,
   TextField,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { UserSelect } from '@/components/input/UserSelect';
 
 export function TeamAddForm({
@@ -19,7 +19,7 @@ export function TeamAddForm({
   isAdmin: boolean;
 }) {
   const { t, labels, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery('/teams');
+  const { mutateAsync, error, isPending } = useUpdateAction('/teams');
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

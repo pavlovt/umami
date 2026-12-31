@@ -7,7 +7,9 @@ U1, the way in, U2, the stores, and U3, the pattern for data (all below; finding
 
 **U4, batch 1 done:** boards, dashboard, links, pixels and their shares (hooks, writes, components). `BoardProvider` and
 `DashboardProvider` keep `'use no memo'`: compiled, their `useCallback`s fail the build (`CannotPreserveMemoization`).
-Not in it: the website share form and list (`ShareEditForm`, `SharesTable`, `useWebsiteSharesQuery`), `useShareTokenQuery`.
+
+**U4, batch 2 done:** teams, team members, users, API keys, account and password, login, two-factor writes, the share
+token and the website shares (hooks, writes, components). See "U4, batch 2" below.
 
 **Not started:** the rest of U4, U5, U6, B, R1.
 
@@ -281,3 +283,23 @@ dev server (18). In the browser, for the website flow: no warning of re-runes or
 `GET /api/websites/{id}`; after a create, an edit and a delete the list is asked for once each. Not run: the smoke flows on
 the production build; `SessionDeleteButton` by hand (its flow is not in the smoke flows); whether a tab that is hidden
 stops the interval.
+
+## U4, batch 2 (done 2026-12-31)
+
+**Not ported: `useTwoFactorStatusQuery` and `useTwoFactorUserStatusQuery`.** Both have `refetchOnWindowFocus: true`
+and `refetchOnReconnect: true`, for which "U3: the pattern" says to stop and ask. torioki has `refetchOnFocus` for both
+events; `useResource` does not pass it. The `invalidateQueries` of `['2fa-status']` and `['user-2fa-status']` stay.
+
+**Where the pattern had no example**
+
+| Hook | What it became | What did not fit |
+| :--- | :--- | :--- |
+| `useLoginQuery` (a POST as a query) | a `resource` with `method: 'POST'`, a body and a `cache` of its own, which makes torioki read it: one request for all who ask at once, nothing dropped. An effect puts the answer into the app store | `useResource` is for a GET. No place to run `setUser` when the answer comes: the effect takes it only when `loading` is over, so that a kept answer of an earlier user is not taken |
+| `useShareTokenQuery` | `useResource('/share/{slug}')`, the effect as before | nothing |
+| `useTwoFactorVerifyMutation` | an `action` with `baseURL` and `authorization` of the call | `ApiError` of the app has no `lockedUntil`: the hook reads it from the `ToriokiError` in `cause` |
+
+- `TeamTwoFactorSettings` and `UserTwoFactorSettings` call `api.invalidate({ tags })` with `teams:{id}` and `user:{id}`,
+  not with the first part of the old key: `teams` is also a `touch` key, which would ask for a deleted team again.
+- `useUpdateAction` got `reset` (finding U-17) and `onError`.
+- `'use no memo'` stays in `App`, `TeamsButton`, `UserButton`, `TeamMemberAddForm` and `LoginTwoFactorPage`: compiled,
+  the build fails (a write to `window.location`, a `?.` or `??` in a `try`, a member expression as a default value).

@@ -1,5 +1,6 @@
-import { httpPost } from '@/lib/fetch';
-import { useApi } from '../useApi';
+import { useFactory } from '@re-runes/react';
+import type { ToriokiError } from 'torioki';
+import { type ApiError, action, api } from '@/lib/api.rune';
 
 interface TwoFactorVerifyParams {
   partialToken: string;
@@ -8,23 +9,35 @@ interface TwoFactorVerifyParams {
 }
 
 export function useTwoFactorVerifyMutation() {
-  'use no memo';
-  const { useMutation } = useApi();
-  const basePath = process.env.basePath || '';
+  const write = useFactory(() =>
+    action(({ partialToken, token, backupCode }: TwoFactorVerifyParams) =>
+      api.post<{ token: string; user: any }>(
+        '/2fa/verify',
+        backupCode ? { backupCode } : { token },
+        {
+          // The app's own route, also when `API_URL` names another place for the rest.
+          baseURL: `${process.env.basePath || ''}/api`,
+          // The token of the half done login in place of the user's.
+          headers: { authorization: `Bearer ${partialToken}` },
+        },
+      ),
+    ),
+  );
 
-  return useMutation({
-    mutationFn: async ({ partialToken, token, backupCode }: TwoFactorVerifyParams) => {
-      const body = backupCode ? { backupCode } : { token };
-      const res = await httpPost(`${basePath}/api/2fa/verify`, body, {
-        Authorization: `Bearer ${partialToken}`,
-      });
+  async function mutateAsync(params: TwoFactorVerifyParams) {
+    const answer = await write.run(params);
 
-      if (!res.ok) {
-        const { message, code, lockedUntil } = res?.data?.error || {};
-        throw Object.assign(new Error(message), { code, status: res.status, lockedUntil });
-      }
+    // `run` never rejects: a failure is in `error` (finding U-13).
+    if (write.error) {
+      const error = write.error as ApiError;
+      // The client's `ApiError` has no `lockedUntil`: it is read from the answer itself.
+      const data = (error.cause as ToriokiError | undefined)?.data as any;
 
-      return res.data as { token: string; user: any };
-    },
-  });
+      throw Object.assign(error, { lockedUntil: data?.error?.lockedUntil });
+    }
+
+    return answer as { token: string; user: any };
+  }
+
+  return { mutateAsync, isPending: write.pending };
 }

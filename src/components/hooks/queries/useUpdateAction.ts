@@ -1,10 +1,12 @@
 import { useFactory } from '@re-runes/react';
 import { useToast } from '@umami/react-zen';
+import { useState } from 'react';
 import { type ApiError, action, api } from '@/lib/api.rune';
 import { touch } from '@/store/modified.rune';
 
 export interface WriteOptions<Out> {
   onSuccess?: (answer: Out) => unknown;
+  onError?: (error: ApiError) => unknown;
 }
 
 /**
@@ -18,6 +20,8 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
     ),
   );
   const { toast } = useToast();
+  // `action` has no `reset()`: the error that was put away is remembered instead (finding U-17).
+  const [dismissed, setDismissed] = useState<unknown>(null);
 
   async function mutateAsync(data?: Record<string, any> | null, options?: WriteOptions<Out>) {
     // The path and the parameters are those of the render that made this function.
@@ -25,6 +29,7 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
 
     // `run` never rejects: a failure is in `error` (finding U-13).
     if (write.error) {
+      void options?.onError?.(write.error as ApiError);
       throw write.error;
     }
 
@@ -39,7 +44,8 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
       mutateAsync(data, options).catch(() => {});
     },
     isPending: write.pending,
-    error: (write.error ?? null) as ApiError | null,
+    error: (write.error === dismissed ? null : (write.error ?? null)) as ApiError | null,
+    reset: () => setDismissed(write.error),
     touch,
     toast,
   };

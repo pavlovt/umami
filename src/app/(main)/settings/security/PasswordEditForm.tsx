@@ -6,7 +6,7 @@ import {
   FormSubmitButton,
   PasswordField,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { setClientAuthToken } from '@/lib/client';
 
 export function PasswordEditForm({
@@ -19,7 +19,7 @@ export function PasswordEditForm({
   required?: boolean;
 }) {
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery('/me/password');
+  const { mutateAsync, error, isPending } = useUpdateAction('/me/password');
 
   const handleSubmit = async (data: any) => {
     await mutateAsync(data, {

@@ -13,8 +13,7 @@ import {
   Text,
   TextField,
 } from '@umami/react-zen';
-import { useEffect, useState } from 'react';
-import { useApi, useConfig, useMessages, useModified } from '@/components/hooks';
+import { useConfig, useMessages, useResource, useUpdateAction } from '@/components/hooks';
 import { ThemeModeSelector } from '@/components/input/ThemeModeSelector';
 import { SHARE_NAV_ITEMS } from './constants';
 
@@ -29,37 +28,22 @@ export function ShareEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
-  'use no memo';
   const { t, labels, getErrorMessage } = useMessages();
   const { cloudMode } = useConfig();
-  const { get, post } = useApi();
-  const { touch } = useModified();
-  const { modified } = useModified('shares');
-  const [share, setShare] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(!!shareId);
-  const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState<any>(null);
-
   const isEditing = !!shareId;
+  // Asked each time the form is opened, as the effect this was did: the form reads its values once.
+  const { data: share, isFetching } = useResource(`/share/id/${shareId}`, null, {
+    enabled: isEditing,
+    staleTime: 0,
+    tags: ['shares'],
+  });
+  const { mutateAsync, isPending, error, touch } = useUpdateAction(
+    isEditing ? `/share/id/${shareId}` : `/websites/${websiteId}/shares`,
+  );
 
   const getUrl = (slug: string) => {
     return `${cloudMode ? process.env.cloudUrl : window?.location.origin}${process.env.basePath || ''}/share/${slug}`;
   };
-
-  useEffect(() => {
-    if (!shareId) return;
-
-    const loadShare = async () => {
-      setIsLoading(true);
-      try {
-        const data = await get(`/share/id/${shareId}`);
-        setShare(data);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadShare();
-  }, [shareId, modified]);
 
   const handleSubmit = async (data: any) => {
     const parameters: Record<string, boolean | string | undefined> = {};
@@ -71,33 +55,23 @@ export function ShareEditForm({
     parameters.allowFilter = data.allowFilter ?? true;
     parameters.theme = data.theme === 'system' ? undefined : data.theme;
 
-    setIsPending(true);
-    setError(null);
-
-    try {
-      if (isEditing) {
-        await post(`/share/id/${shareId}`, {
-          name: data.name,
-          slug: share.slug,
-          parameters,
-        });
-      } else {
-        await post(`/websites/${websiteId}/shares`, {
-          name: data.name,
-          parameters,
-        });
-      }
-      touch('shares');
-      onSave?.();
-      onClose?.();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setIsPending(false);
-    }
+    // A failure is in `error`, which the form shows.
+    await mutateAsync(
+      // `share?.`: React Compiler reads it in the render (finding U-16).
+      isEditing
+        ? { name: data.name, slug: share?.slug, parameters }
+        : { name: data.name, parameters },
+      {
+        onSuccess: () => {
+          touch('shares');
+          onSave?.();
+          onClose?.();
+        },
+      },
+    ).catch(() => {});
   };
 
-  if (isLoading) {
+  if (isFetching) {
     return <Loading placement="absolute" />;
   }
 
