@@ -1,6 +1,6 @@
 # Umami on re-runes and torioki
 
-## Status (paused at the owner's word, 2026-12-31)
+## Status (paused again at the owner's word, 2026-12-31)
 
 **Done**
 - G1: the app runs as it is on port 3100 with seed data (`migration/`, "Running it" below).
@@ -10,7 +10,7 @@
 
 **Half-done**
 - G2: no production build, bundle size or X18 measurements yet.
-- G3: the smoke flows were started by an Opus agent and stopped. It had written no file.
+- G3: the smoke flows were started twice by an Opus agent and stopped both times. No file was written.
 
 **Not verified**
 - No page was looked at in a browser; only `/api/heartbeat` and the seed script's API calls answered.
@@ -21,6 +21,10 @@
 **Next step:** G3, the smoke flows in `migration/smoke/` (Opus, high), then the rest of G2, then U1 (Fable,
 high). The database is in memory: after `docker compose stop` run migrate and `seed.mjs` again. The published
 packages are `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1.
+
+On a resume the database started, migrated and seeded, and the dev server answered. `seed.mjs` can fail once
+with a headers timeout while a route compiles for the first time; run it again. Run one heavy command at a
+time: D: is slow and shared.
 
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
 `MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
