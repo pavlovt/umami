@@ -117,8 +117,11 @@ pages say.
   line numbers of these errors are of the rewritten code (`PropertyFilterRecord`: "260:260" for cases at lines
   111 to 133), which made the function hard to find. Whether `@/lib/constants` reaches a rune file by some path
   was not looked into; it holds only constants.
-- **Smallest input:** not reduced. In the app: a component that imports a hook from the barrel and an object of
-  constants from a plain `.ts` file, with `switch (x) { case ROLES.a: ... }`.
+- **Smallest input** (reduced after U2): `s.rune.ts` with `export let n = $state(0);`; a plain `hook.ts` that
+  imports it and returns `n` from `useN()`; `constants.ts` with `export const ROLES = { a: 'a' };`; and a
+  component that calls `useN()` and does `switch (x) { case ROLES.a: return <div className={styles.a}>{n}</div>; }`.
+  The `@re-runes/react/vite` transform writes `useModuleRune($$scope, ROLES, ["a"])` and the same for `styles`
+  (which is U-7). When `hook.ts` does not import the rune file, nothing is rewritten. Sent to the coordinator.
 - **Test:** none; `next build --turbo` shows it when the `'use no memo'` of these functions is taken out.
 - **Done:** worked around, as U1 did for the functions the compiler refused: `'use no memo'` in
   `TeamMemberAddForm`, `PropertyFilterBar`, `PropertyFilterRecord` and `ErrorStats` (they ran compiled after U1, and
