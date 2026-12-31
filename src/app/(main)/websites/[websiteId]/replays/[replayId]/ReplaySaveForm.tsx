@@ -7,7 +7,8 @@ import {
   FormSubmitButton,
   TextField,
 } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages } from '@/components/hooks';
+import { useUpdateAction } from '@/components/hooks/queries/useUpdateAction';
 import { touch } from '@/components/hooks/useModified';
 
 export function ReplaySaveForm({
@@ -22,7 +23,7 @@ export function ReplaySaveForm({
   onClose?: () => void;
 }) {
   const { t, labels, getErrorMessage } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery(
+  const { mutateAsync, error, isPending } = useUpdateAction(
     `/websites/${websiteId}/replays/saved/${replayId}`,
   );
 

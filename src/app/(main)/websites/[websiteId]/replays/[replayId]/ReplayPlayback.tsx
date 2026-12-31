@@ -11,9 +11,9 @@ import {
   useNavigation,
   useReplayQuery,
   useReplaySavedQuery,
-  useUpdateQuery,
   useWebsiteSessionQuery,
 } from '@/components/hooks';
+import { useUpdateAction } from '@/components/hooks/queries/useUpdateAction';
 import { type ReplaySource, replayList } from '@/store/replays.rune';
 import { touch } from '@/components/hooks/useModified';
 import { getReplayViewport } from '@/lib/replay';
@@ -44,7 +44,7 @@ export function ReplayPlayback({
   const { isMobile } = useMobile();
   const { router, updateParams } = useNavigation();
   const [savedState, setSavedState] = useState<{ replayId: string; isSaved: boolean } | null>(null);
-  const { mutate } = useUpdateQuery(`/websites/${websiteId}/replays/saved/${replayId}`);
+  const { mutate } = useUpdateAction(`/websites/${websiteId}/replays/saved/${replayId}`);
   const replays = replayList.replays;
   const replayWebsiteId = replayList.websiteId;
   const storedReplaySource = replayList.source;

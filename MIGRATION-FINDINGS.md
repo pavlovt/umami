@@ -267,7 +267,8 @@ pages say.
 - **What happened:** U4 batch 1, in the browser on the dev server. After `POST /api/links/{id}/shares` and `touch('shares')`,
   `GET /api/links/{id}/shares` is sent twice, about 10 ms apart: the drop of the write asks, and the drop of the tag asks again.
   The same for pixels, for `GET /api/share/id/{id}` after its POST, and after a link edit for `GET /api/links` and
-  `GET /api/links/{id}`. U3 saw one request for a website ("U3: the pattern"), so it is not always so.
+  `GET /api/links/{id}`. U3 saw one request for a website ("U3: the pattern"), so it is not always so. U4 batch 4: after saving or removing a
+  saved replay, `GET .../replays/saved/{replayId}` and the list that is shown are each sent twice.
 - **Smallest input:** not reduced.
 - **Test:** none.
 - **Done:** left as it is, every `touch` stays. The screen is right; it is one request more than before.

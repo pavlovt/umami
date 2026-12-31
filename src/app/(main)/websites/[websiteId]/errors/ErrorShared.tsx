@@ -6,11 +6,11 @@ import { BarChart } from '@/components/charts/BarChart';
 import { ComboBox } from '@/components/common/ComboBox';
 import { Empty } from '@/components/common/Empty';
 import { Panel } from '@/components/common/Panel';
-import { useApi } from '@/components/hooks/useApi';
 import { useDateParameters } from '@/components/hooks/useDateParameters';
 import { useLocale } from '@/components/hooks/useLocale';
 import { useMessages } from '@/components/hooks/useMessages';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import { useResource } from '@/components/hooks/useResource';
 import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricsBar } from '@/components/metrics/MetricsBar';
 import { renderDateLabels } from '@/lib/charts';
@@ -38,12 +38,9 @@ export function useErrorQuery(
   params: object = {},
   enabled = true,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  return useQuery({
-    queryKey: ['errors', websiteId, path, params],
-    queryFn: () => get(`/websites/${websiteId}/errors${path}`, params),
+  return useResource(`/websites/${websiteId}/errors${path}`, params, {
     enabled,
+    tags: [`errors:${websiteId}`],
   });
 }
 

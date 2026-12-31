@@ -1,17 +1,5 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
 
 export function useSavedReplaysQuery(websiteId: string) {
-  const { get } = useApi();
-  const { modified } = useModified('replays');
-
-  return usePagedQuery({
-    queryKey: ['replays:saved', { websiteId, modified }],
-    queryFn: pageParams => {
-      return get(`/websites/${websiteId}/replays/saved`, {
-        ...pageParams,
-      });
-    },
-  });
+  return usePagedResource(`/websites/${websiteId}/replays/saved`, null, { tags: ['replays'] });
 }

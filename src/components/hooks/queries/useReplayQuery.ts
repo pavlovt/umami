@@ -1,4 +1,4 @@
-import { useApi } from '../useApi';
+import { useResource } from '../useResource';
 
 interface ReplayQueryOptions {
   until?: number;
@@ -11,15 +11,11 @@ export function useReplayQuery(
   replayId: string,
   options: ReplayQueryOptions = {},
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { until, chunkIndex, eventIndex } = options;
 
-  return useQuery({
-    queryKey: ['replay', { websiteId, replayId, until, chunkIndex, eventIndex }],
-    queryFn: () => {
-      return get(`/websites/${websiteId}/replays/${replayId}`, { until, chunkIndex, eventIndex });
-    },
-    enabled: Boolean(websiteId && replayId),
-  });
+  return useResource(
+    `/websites/${websiteId}/replays/${replayId}`,
+    { until, chunkIndex, eventIndex },
+    { enabled: Boolean(websiteId && replayId) },
+  );
 }

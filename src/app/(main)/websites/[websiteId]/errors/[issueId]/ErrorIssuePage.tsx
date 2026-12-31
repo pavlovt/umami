@@ -1,5 +1,5 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
+import { useFactory } from '@re-runes/react';
 import {
   Button,
   Code,
@@ -21,17 +21,16 @@ import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Panel } from '@/components/common/Panel';
 import { TypeIcon } from '@/components/common/TypeIcon';
-import { useApi } from '@/components/hooks/useApi';
 import { useFormat } from '@/components/hooks/useFormat';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useTimezone } from '@/components/hooks/useTimezone';
 import { ArrowLeft } from '@/components/icons';
+import { action, api } from '@/lib/api.rune';
 import { SessionModal } from '../../sessions/SessionModal';
 import { WebsiteControls } from '../../WebsiteControls';
 import { ErrorFilters, ErrorStats, useErrorFilters, useErrorQuery } from '../ErrorShared';
 
 export function ErrorIssuePage({ websiteId, issueId }: { websiteId: string; issueId: string }) {
-  'use no memo';
   const t = useTranslations('errorTracking');
   const filters = useErrorFilters();
   const issue = useErrorQuery(websiteId, `/${issueId}`, filters);
@@ -43,12 +42,13 @@ export function ErrorIssuePage({ websiteId, issueId }: { websiteId: string; issu
     ? query.occurrence
     : events.data?.data[0]?.id;
   const occurrence = useErrorQuery(websiteId, `/${issueId}/events/${eventId}`, {}, !!eventId);
-  const { patch, useMutation } = useApi();
-  const client = useQueryClient();
-  const mutation = useMutation({
-    mutationFn: (status: string) => patch(`/websites/${websiteId}/errors/${issueId}`, { status }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['errors', websiteId] }),
-  });
+  // The PATCH drops nothing by itself: the tag names every answer of the errors pages, once.
+  const mutation = useFactory(() =>
+    action(async (input: { path: string; status: string; tag: string }) => {
+      await api.patch(input.path, { status: input.status }, { invalidates: false });
+      await api.invalidate({ tags: [input.tag] });
+    }),
+  );
   const event = occurrence.data;
 
   return (
@@ -94,8 +94,14 @@ export function ErrorIssuePage({ websiteId, issueId }: { websiteId: string; issu
                     .map(status => (
                       <Button
                         key={status}
-                        isDisabled={mutation.isPending}
-                        onPress={() => mutation.mutate(status)}
+                        isDisabled={mutation.pending}
+                        onPress={() =>
+                          void mutation.run({
+                            path: `/websites/${websiteId}/errors/${issueId}`,
+                            status,
+                            tag: `errors:${websiteId}`,
+                          })
+                        }
                       >
                         {t(`action-${status}`)}
                       </Button>

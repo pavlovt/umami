@@ -1,16 +1,8 @@
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
+import { useResource } from '../useResource';
 
 export function useReplaySavedQuery(websiteId: string, replayId: string) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  const { modified } = useModified('replays');
-
-  return useQuery({
-    queryKey: ['replay:saved', { websiteId, replayId, modified }],
-    queryFn: () => {
-      return get(`/websites/${websiteId}/replays/saved/${replayId}`);
-    },
+  return useResource(`/websites/${websiteId}/replays/saved/${replayId}`, null, {
     enabled: Boolean(websiteId && replayId),
+    tags: ['replays'],
   });
 }

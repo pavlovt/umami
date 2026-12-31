@@ -11,6 +11,8 @@ U1, the way in, U2, the stores, and U3, the pattern for data (all below; finding
 **U4, batch 2 done:** teams, team members, users, API keys, account and password, login, two-factor writes, the share
 token and the website shares (hooks, writes, components). See "U4, batch 2" below.
 
+**U4, batches 3 and 4 done:** the report data of a website; events, sessions, replays and errors. See below.
+
 **Not started:** the rest of U4, U5, U6, B, R1.
 
 **Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
@@ -325,3 +327,19 @@ about the libraries.
 `AnnotationEditForm` and in `useWebsiteListChartsQuery`; both were taken out.
 
 **A difference:** the cohort and segment lists no longer send the query context of TanStack Query as parameters.
+
+## U4, batch 4 (done 2026-12-31): events, sessions, replays, errors
+
+The events list, the sessions (stats, one session, its data, activity and replays), the replays (list, one replay,
+saved), the errors pages, `SessionDeleteButton`, the save and removal of a saved replay and the status change of an
+error issue are on torioki. Realtime was ported in U3. No new finding about the libraries; U-15 was seen again.
+
+**Left on TanStack Query:** `useEventStatsQuery` (`select`: "U3: the pattern" says to stop and ask). So
+`SessionDeleteButton` still calls `queryClient.invalidateQueries`.
+
+**The status change of an error issue** is a PATCH as an `action` with `invalidates: false`, followed by
+`api.invalidate` of the tag `errors:{websiteId}`: what `invalidateQueries` of `['errors', websiteId]` named, with one
+request for each address. `pending` lasts until the answers are back.
+
+**Checked in the browser** (dev server, a website made for the check): the pages and dialogs above, with a session
+delete, a replay save and removal and an issue status change, also one that fails.
