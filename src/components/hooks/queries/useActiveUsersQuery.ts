@@ -1,12 +1,7 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
+import { type ResourceOptions, useResource } from '../useResource';
 
-export function useActiveUsersQuery(websiteId: string, options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-  return useQuery<any>({
-    queryKey: ['websites:active', websiteId],
-    queryFn: () => get(`/websites/${websiteId}/active`),
+export function useActiveUsersQuery(websiteId: string, options?: ResourceOptions) {
+  return useResource<any>(`/websites/${websiteId}/active`, null, {
     enabled: !!websiteId,
     ...options,
   });

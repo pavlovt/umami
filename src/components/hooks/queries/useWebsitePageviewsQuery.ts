@@ -1,7 +1,6 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export interface WebsitePageviewsData {
   pageviews: { x: string; y: number }[];
@@ -10,28 +9,14 @@ export interface WebsitePageviewsData {
 
 export function useWebsitePageviewsQuery(
   { websiteId, compare }: { websiteId: string; compare?: string },
-  options?: ReactQueryOptions<WebsitePageviewsData>,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const queryParams = useFilterParameters();
 
-  return useQuery<WebsitePageviewsData>({
-    queryKey: [
-      'websites:pageviews',
-      { websiteId, compare, startAt, endAt, unit, timezone, ...queryParams },
-    ],
-    queryFn: () =>
-      get(`/websites/${websiteId}/pageviews`, {
-        compare,
-        startAt,
-        endAt,
-        unit,
-        timezone,
-        ...queryParams,
-      }),
-    enabled: !!websiteId,
-    ...options,
-  });
+  return useResource<WebsitePageviewsData>(
+    `/websites/${websiteId}/pageviews`,
+    { compare, startAt, endAt, unit, timezone, ...queryParams },
+    { enabled: !!websiteId, ...options },
+  );
 }

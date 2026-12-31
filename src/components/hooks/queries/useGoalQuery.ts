@@ -1,5 +1,4 @@
 import type { AnalyticsParameters } from '@/lib/analytics-query';
-import type { ReactQueryOptions } from '@/lib/types';
 import type {
   GoalBreakdownData,
   GoalChartData,
@@ -7,12 +6,13 @@ import type {
   GoalResult,
   GoalSummaryData,
 } from '@/queries/sql/goals/getGoal';
+import type { ResourceOptions } from '../useResource';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
 
 export function useGoalQuery(
   params: AnalyticsParameters &
     Partial<Omit<GoalParameters, 'startDate' | 'endDate'>> & { id?: string },
-  options?: ReactQueryOptions<GoalResult>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<GoalResult>(
     params.id ? `goals/${params.id}/stats` : 'goals/stats',
@@ -31,21 +31,21 @@ export function useGoalQuery(
 
 export function useGoalChartQuery(
   { websiteId, id }: { websiteId: string; id: string },
-  options?: ReactQueryOptions<GoalChartData[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<GoalChartData[]>(`goals/${id}/chart`, { websiteId }, options);
 }
 
 export function useGoalSummaryQuery(
   { websiteId, id }: { websiteId: string; id: string },
-  options?: ReactQueryOptions<GoalSummaryData>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<GoalSummaryData>(`goals/${id}/summary`, { websiteId }, options);
 }
 
 export function useGoalBreakdownQuery(
   { websiteId, id, field }: { websiteId: string; id: string; field: string },
-  options?: ReactQueryOptions<GoalBreakdownData[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<GoalBreakdownData[]>(
     `goals/${id}/breakdown`,

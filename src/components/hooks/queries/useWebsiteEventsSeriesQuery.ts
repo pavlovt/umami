@@ -1,33 +1,18 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export function useWebsiteEventsSeriesQuery(
   websiteId: string,
   params?: { limit?: number },
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const filters = useFilterParameters();
 
-  return useQuery({
-    queryKey: [
-      'websites:events:series',
-      { websiteId, startAt, endAt, unit, timezone, ...filters, ...params },
-    ],
-    queryFn: () =>
-      get(`/websites/${websiteId}/events/series`, {
-        startAt,
-        endAt,
-        unit,
-        timezone,
-        ...filters,
-        ...params,
-      }),
-    enabled: !!websiteId,
-    ...options,
-  });
+  return useResource(
+    `/websites/${websiteId}/events/series`,
+    { startAt, endAt, unit, timezone, ...filters, ...params },
+    { enabled: !!websiteId, ...options },
+  );
 }

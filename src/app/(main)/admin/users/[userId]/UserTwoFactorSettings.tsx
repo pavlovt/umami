@@ -1,5 +1,4 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Column,
@@ -29,7 +28,6 @@ const CONFIRM_VALUE = 'RESET';
 
 export function UserTwoFactorSettings({ userId }: { userId: string }) {
   const { t, labels, messages } = useMessages();
-  const queryClient = useQueryClient();
   const [showReset, setShowReset] = useState(false);
 
   const { data: globalStatus } = useTwoFactorStatusQuery(true);
@@ -70,7 +68,7 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
   const handleReset = async () => {
     await resetUserTwoFactor(null, {
       onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: ['user-2fa-status', userId] });
+        await api.invalidate({ tags: [`user-2fa-status:${userId}`] });
         setShowReset(false);
       },
     });

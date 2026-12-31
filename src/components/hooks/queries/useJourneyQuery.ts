@@ -1,12 +1,12 @@
 import type { AnalyticsParameters } from '@/lib/analytics-query';
-import type { ReactQueryOptions } from '@/lib/types';
 import type { JourneyParameters, JourneyResult } from '@/queries/sql/journeys/getJourney';
+import type { ResourceOptions } from '../useResource';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
 
 export function useJourneyQuery(
   params: AnalyticsParameters &
     Partial<Omit<JourneyParameters, 'startDate' | 'endDate'>> & { eventType?: number },
-  options?: ReactQueryOptions<JourneyResult[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<JourneyResult[]>('journeys', params, options);
 }

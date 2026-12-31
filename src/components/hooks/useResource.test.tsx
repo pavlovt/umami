@@ -296,3 +296,23 @@ test('a DELETE drops nothing by itself: what is shown at its path is not asked f
   expect(requests('DELETE')).toEqual(['/t14/things/1']);
   expect(requests()).toEqual(['/t14/things/1']);
 });
+
+test('refetchOnFocus asks again for a stale answer when the tab is shown again, and not for a fresh one', async () => {
+  const showAgain = async () => {
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await wait();
+  };
+  const count = (path: string) => requests().filter(url => url === path).length;
+
+  render(<Probe path="/t20/stale" options={{ refetchOnFocus: true, staleTime: 20 }} />);
+  render(<Probe path="/t20/fresh" options={{ refetchOnFocus: true }} />);
+  render(<Probe path="/t20/off" options={{ staleTime: 20 }} />);
+  await wait();
+  await showAgain();
+
+  expect(count('/t20/stale')).toBe(2);
+  expect(count('/t20/fresh')).toBe(1);
+  expect(count('/t20/off')).toBe(1);
+});

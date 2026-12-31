@@ -1,18 +1,12 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
+import { type ResourceOptions, useResource } from '../useResource';
 
 type DateRange = {
   startDate?: string;
   endDate?: string;
 };
 
-export function useDateRangeQuery(websiteId: string, options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-
-  const { data } = useQuery<DateRange>({
-    queryKey: ['date-range', websiteId],
-    queryFn: () => get(`/websites/${websiteId}/daterange`),
+export function useDateRangeQuery(websiteId: string, options?: ResourceOptions) {
+  const { data } = useResource<DateRange>(`/websites/${websiteId}/daterange`, null, {
     enabled: !!websiteId,
     ...options,
   });

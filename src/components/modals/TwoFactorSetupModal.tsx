@@ -1,5 +1,4 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
   AlertTitle,
@@ -21,6 +20,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { OtpInput } from '@/components/common/OtpInput';
 import { useMessages, useUpdateAction } from '@/components/hooks';
+import { api } from '@/lib/api.rune';
 import styles from './TwoFactorSetupModal.module.css';
 import { TwoFactorSuccessModal } from './TwoFactorSuccessModal';
 
@@ -65,7 +65,6 @@ export function TwoFactorSetupModal({ required, onClose }: TwoFactorSetupModalPr
   const [error, setError] = useState<string | null>(null);
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 
-  const queryClient = useQueryClient();
   const { mutate: initiate } = useUpdateAction('/2fa/setup/initiate');
   const { mutateAsync: confirm, isPending: isConfirming } = useUpdateAction('/2fa/setup/confirm');
   const { mutate: cancel } = useUpdateAction('/2fa/setup/cancel');
@@ -114,7 +113,7 @@ export function TwoFactorSetupModal({ required, onClose }: TwoFactorSetupModalPr
       <TwoFactorSuccessModal
         backupCodes={backupCodes}
         onClose={() => {
-          queryClient.invalidateQueries({ queryKey: ['2fa-status'] });
+          void api.invalidate({ tags: ['2fa-status'] });
           onClose?.();
         }}
       />

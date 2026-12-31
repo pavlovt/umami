@@ -1,5 +1,4 @@
 import type { AnalyticsParameters } from '@/lib/analytics-query';
-import type { ReactQueryOptions } from '@/lib/types';
 import type {
   FunnelBreakdownData,
   FunnelChartData,
@@ -7,12 +6,13 @@ import type {
   FunnelResult,
   FunnelTimesData,
 } from '@/queries/sql/funnels/getFunnel';
+import type { ResourceOptions } from '../useResource';
 import { useAnalyticsQuery } from './useAnalyticsQuery';
 
 export function useFunnelQuery(
   params: AnalyticsParameters &
     Partial<Omit<FunnelParameters, 'startDate' | 'endDate'>> & { id?: string },
-  options?: ReactQueryOptions<FunnelResult[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<FunnelResult[]>(
     params.id ? `funnels/${params.id}/stats` : 'funnels/stats',
@@ -31,21 +31,21 @@ export function useFunnelQuery(
 
 export function useFunnelChartQuery(
   { websiteId, id }: { websiteId: string; id: string },
-  options?: ReactQueryOptions<FunnelChartData[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<FunnelChartData[]>(`funnels/${id}/chart`, { websiteId }, options);
 }
 
 export function useFunnelTimesQuery(
   { websiteId, id }: { websiteId: string; id: string },
-  options?: ReactQueryOptions<FunnelTimesData>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<FunnelTimesData>(`funnels/${id}/times`, { websiteId }, options);
 }
 
 export function useFunnelBreakdownQuery(
   { websiteId, id, field }: { websiteId: string; id: string; field: string },
-  options?: ReactQueryOptions<FunnelBreakdownData[]>,
+  options?: ResourceOptions,
 ) {
   return useAnalyticsQuery<FunnelBreakdownData[]>(
     `funnels/${id}/breakdown`,

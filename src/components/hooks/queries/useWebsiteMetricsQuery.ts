@@ -1,8 +1,6 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export type WebsiteMetricsData = {
   x: string;
@@ -12,33 +10,14 @@ export type WebsiteMetricsData = {
 export function useWebsiteMetricsQuery(
   websiteId: string,
   params: { type: string; limit?: number; search?: string },
-  options?: ReactQueryOptions<WebsiteMetricsData>,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters();
 
-  return useQuery<WebsiteMetricsData>({
-    queryKey: [
-      'websites:metrics',
-      {
-        websiteId,
-        startAt,
-        endAt,
-        ...filters,
-        ...params,
-      },
-    ],
-    queryFn: async () =>
-      get(`/websites/${websiteId}/metrics`, {
-        startAt,
-        endAt,
-        ...filters,
-        ...params,
-      }),
-    enabled: !!websiteId,
-    placeholderData: keepPreviousData,
-    ...options,
-  });
+  return useResource<WebsiteMetricsData>(
+    `/websites/${websiteId}/metrics`,
+    { startAt, endAt, ...filters, ...params },
+    { enabled: !!websiteId, keepPrevious: true, ...options },
+  );
 }

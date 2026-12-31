@@ -1,5 +1,4 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Column, Row, Switch, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
 import { useState } from 'react';
 import { Badge } from '@/components/common/Badge';
@@ -9,13 +8,13 @@ import { Panel } from '@/components/common/Panel';
 import { useConfig, useMessages, useTwoFactorStatusQuery } from '@/components/hooks';
 import { TwoFactorDisableModal } from '@/components/modals/TwoFactorDisableModal';
 import { TwoFactorSetupModal } from '@/components/modals/TwoFactorSetupModal';
+import { api } from '@/lib/api.rune';
 import { PasswordChangeButton } from './PasswordChangeButton';
 
 export function UserSecurityPage() {
   const { t, labels, messages } = useMessages();
   const { cloudMode } = useConfig();
   const { data: status, isLoading } = useTwoFactorStatusQuery(true);
-  const queryClient = useQueryClient();
   const [showSetup, setShowSetup] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
 
@@ -34,12 +33,12 @@ export function UserSecurityPage() {
 
   const handleSetupClose = () => {
     setShowSetup(false);
-    queryClient.invalidateQueries({ queryKey: ['2fa-status'] });
+    void api.invalidate({ tags: ['2fa-status'] });
   };
 
   const handleDisableSuccess = () => {
     setShowDisable(false);
-    queryClient.invalidateQueries({ queryKey: ['2fa-status'] });
+    void api.invalidate({ tags: ['2fa-status'] });
   };
 
   if (isLoading) return null;

@@ -1,8 +1,6 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export interface RevenueChartData {
   chart: { x: string; t: string; y: number; count: number }[];
@@ -11,37 +9,19 @@ export interface RevenueChartData {
 export function useRevenueChartQuery(
   websiteId: string,
   currency: string,
-  options?: ReactQueryOptions<RevenueChartData>,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt, timezone, unit } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });
 
-  return useQuery<RevenueChartData>({
-    queryKey: [
-      'websites:revenue:chart',
-      {
-        websiteId,
-        currency,
-        startAt,
-        endAt,
-        timezone,
-        unit,
-        ...filters,
-      },
-    ],
-    queryFn: async () =>
-      get(`/websites/${websiteId}/revenue/chart`, {
-        currency,
-        startAt,
-        endAt,
-        timezone,
-        unit,
-        ...filters,
-      }),
-    enabled: !!(websiteId && currency),
-    placeholderData: keepPreviousData,
-    ...options,
-  });
+  return useResource<RevenueChartData>(
+    `/websites/${websiteId}/revenue/chart`,
+    { currency, startAt, endAt, timezone, unit, ...filters },
+    {
+      enabled: !!(websiteId && currency),
+      keepPrevious: true,
+      tags: ['websites:revenue:chart'],
+      ...options,
+    },
+  );
 }

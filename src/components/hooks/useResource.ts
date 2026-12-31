@@ -12,6 +12,8 @@ export interface ResourceOptions {
   keepPrevious?: boolean;
   /** Ask again every so many milliseconds, while the tab is shown. */
   refetchInterval?: number;
+  /** As `refetchOnWindowFocus: true` with `refetchOnReconnect: true`: torioki has one option for both. */
+  refetchOnFocus?: boolean;
   staleTime?: number;
   /** The keys of `touch(key)` that make this answer old. */
   tags?: string[];
@@ -27,7 +29,13 @@ export function useResource<T = any>(
   params?: object | null,
   options: ResourceOptions = {},
 ) {
-  const { enabled = true, keepPrevious = false, refetchInterval, staleTime = STALE_TIME } = options;
+  const {
+    enabled = true,
+    keepPrevious = false,
+    refetchInterval,
+    refetchOnFocus = false,
+    staleTime = STALE_TIME,
+  } = options;
   // The query string is written by the app's own function, as `get` of `useApi` wrote it (finding U-3).
   const url = buildPath(path, params ?? {});
   const tags = options.tags ?? [];
@@ -44,7 +52,7 @@ export function useResource<T = any>(
   });
 
   const made = useFactory(() =>
-    resource<T>(() => source.call, { when: () => source.enabled, keepPrevious }),
+    resource<T>(() => source.call, { when: () => source.enabled, keepPrevious, refetchOnFocus }),
   );
 
   // `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh

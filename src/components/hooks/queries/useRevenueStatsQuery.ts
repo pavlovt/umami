@@ -1,7 +1,6 @@
-import { keepPreviousData, type UseQueryOptions } from '@tanstack/react-query';
 import { useDateParameters } from '@/components/hooks/useDateParameters';
-import { useApi } from '../useApi';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export interface RevenueStatsData {
   sum: number;
@@ -28,28 +27,14 @@ export function useRevenueStatsQuery(
     currency: string;
     compare?: string;
   },
-  options?: UseQueryOptions<RevenueStatsData, Error, RevenueStatsData>,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });
 
-  return useQuery<RevenueStatsData>({
-    queryKey: [
-      'websites:revenue:stats',
-      { websiteId, currency, compare, startAt, endAt, ...filters },
-    ],
-    queryFn: () =>
-      get(`/websites/${websiteId}/revenue/stats`, {
-        currency,
-        compare,
-        startAt,
-        endAt,
-        ...filters,
-      }),
-    enabled: !!(websiteId && currency),
-    placeholderData: keepPreviousData,
-    ...options,
-  });
+  return useResource<RevenueStatsData>(
+    `/websites/${websiteId}/revenue/stats`,
+    { currency, compare, startAt, endAt, ...filters },
+    { enabled: !!(websiteId && currency), keepPrevious: true, ...options },
+  );
 }

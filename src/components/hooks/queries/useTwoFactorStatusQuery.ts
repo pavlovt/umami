@@ -1,4 +1,4 @@
-import { useApi } from '../useApi';
+import { useResource } from '../useResource';
 
 export interface TwoFactorStatusData {
   isEnabled: boolean;
@@ -9,14 +9,9 @@ export interface TwoFactorStatusData {
 }
 
 export function useTwoFactorStatusQuery(enabled: boolean) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-
-  return useQuery<TwoFactorStatusData>({
-    queryKey: ['2fa-status'],
-    queryFn: () => get('/2fa/status'),
+  return useResource<TwoFactorStatusData>('/2fa/status', null, {
     enabled,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
+    refetchOnFocus: true,
+    tags: ['2fa-status'],
   });
 }

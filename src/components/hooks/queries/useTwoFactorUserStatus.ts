@@ -1,13 +1,8 @@
-import { useApi } from '../useApi';
+import { useResource } from '../useResource';
 
 export function useTwoFactorUserStatusQuery(userId: string) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-
-  return useQuery({
-    queryKey: ['user-2fa-status', userId],
-    queryFn: () => get(`/admin/users/${userId}/2fa`),
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
+  return useResource(`/admin/users/${userId}/2fa`, null, {
+    refetchOnFocus: true,
+    tags: [`user-2fa-status:${userId}`],
   });
 }

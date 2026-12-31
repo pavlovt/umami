@@ -1,15 +1,14 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Column, Row, Switch, Text } from '@umami/react-zen';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Panel } from '@/components/common/Panel';
 import { useMessages, useTwoFactorStatusQuery, useUpdateAction } from '@/components/hooks';
+import { api } from '@/lib/api.rune';
 
 export function AdminSecurityPage() {
   const { t, labels, messages } = useMessages();
   const { data: status, isLoading } = useTwoFactorStatusQuery(true);
   const { mutateAsync: setGlobal } = useUpdateAction('/admin/2fa/global');
-  const queryClient = useQueryClient();
 
   const isConfigured = status?.isConfigured;
   const isGlobalRequired = status?.globalRequired ?? false;
@@ -17,7 +16,7 @@ export function AdminSecurityPage() {
 
   const handleToggle = async (value: boolean) => {
     await setGlobal({ required: value });
-    queryClient.invalidateQueries({ queryKey: ['2fa-status'] });
+    void api.invalidate({ tags: ['2fa-status'] });
   };
 
   if (isLoading) return null;
