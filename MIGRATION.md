@@ -18,7 +18,8 @@ compiled"), puts `'use client'` on the bundle, and builds the declarations again
 port). Run `tsup` itself: `build:components` first changes the version from what npm has. Checked: a consumer in jsdom read and wrote a store and
 loaded a resource from the built `index.js`. U-24 and U-25.
 
-**Not started:** the rest of U4, U6, B, R1.
+**Attack runs B3 (network) and B4 (session) done:** `migration/attacks/`. The regressions of B3 are fixed (`useResource.ts`, `useWrite.ts`, `src/lib/online.ts`;
+U-12, U-15, U-26 to U-28). Two bugs that master has too are listed at the end of `MIGRATION-FINDINGS.md`, not fixed.
 
 **Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
 One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
@@ -192,6 +193,8 @@ in one page. The helpers:
 | `src/components/hooks/usePagedResource.ts` | the same with `page, search, orderBy, sortDescending` of the URL before the parameters: what `usePagedQuery` was |
 | `src/components/hooks/queries/useUpdateAction.ts` | a POST as an `action`: what `useUpdateQuery` was (`mutateAsync`, `mutate`, `isPending`, `error`, `touch`, `toast`) |
 | `src/components/hooks/queries/useDeleteAction.ts` | a DELETE as an `action`: what `useDeleteQuery` was |
+| `src/components/hooks/queries/useWrite.ts` | the `action` under the two: each run has its own outcome (finding U-26), and waits for the connection |
+| `src/lib/online.ts` | the wait for the connection, for the GETs of both clients and for `useWrite` (finding U-27) |
 | `src/store/modified.rune.ts` | `touch(key)` also drops the answers of torioki that have `key` as a tag |
 
 Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
@@ -203,6 +206,8 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 | `staleTime` 60 s | `useResource` puts `cache: { staleTime: 60_000 }` into each call (`options.staleTime` for another). A bare `api.get` still asks each time |
 | `retry: false` | torioki does not retry unless told |
 | `refetchOnWindowFocus: false` | `refetchOnFocus` of a resource is off |
+| `refetchOnReconnect` (on by default) | a listener for `online` in `useResource`: what failed or is stale is asked for again (finding U-27) |
+| `networkMode: 'online'` (the default) | between `offline` and `online` a GET waits in the `fetch` of the client, a write in `useWrite` |
 | `gcTime` 5 min | the same in torioki, counted from when the answer was stored |
 | one request for many readers | torioki shares the request and the answer by the address |
 | `data`, `isLoading`, `isFetching`, `error` | `current`; `loading` with no data; `loading`; `error` or `null`. An error is the `ApiError` of the client: `message`, `code`, `status` |
@@ -233,7 +238,8 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 3. **A list in pages** (`useUserWebsitesQuery`): `usePagedQuery({ queryKey, queryFn: pageParams => get(path, { ...pageParams, ...params }) })`
    becomes `usePagedResource(path, params, { tags: ['websites'], ...options })`. `DataGrid` takes what either gives.
 
-4. **`refetchInterval`** (`useRealtimeQuery`): the option of the same name of `useResource`.
+4. **`refetchInterval`** (`useRealtimeQuery`): the option of the same name of `useResource`. As before, the wait begins after an answer, a slow
+   request is not aborted, and components that show one answer send one request for each tick (finding U-12, corrected after B3).
 
 5. **A write** (`WebsiteAddForm`, `WebsiteEditForm`, `WebsiteDeleteForm`): `useUpdateQuery` becomes `useUpdateAction` and
    `useDeleteQuery` becomes `useDeleteAction`, with the same arguments. The form does not change: `mutateAsync(data, { onSuccess })`,
@@ -250,8 +256,8 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 | any | a hook on torioki | `touch(key)`: the hook has `tags: [key]` |
 | any | a TanStack hook that `queryClient.invalidateQueries` names | that call stays |
 | any | a hook on torioki that `invalidateQueries` named | the hook has the first part of its old key as a tag, and the place that calls `invalidateQueries` also calls `api.invalidate({ tags: [...] })` (`SessionDeleteButton` is the example) |
-| `useUpdateAction` | a hook on torioki at or below the path of the POST, or the list above it | by itself. With a `touch` after it there is still one request |
-| `useDeleteAction` | | nothing by itself (finding U-14): `touch` only, as before |
+| `useUpdateAction`, `useDeleteAction` | | nothing by itself (findings U-14 and U-15): `touch` only, as before. Until B3 a POST dropped its path; the `touch` after it then aborted a request and sent it again |
+| a bare `api.post`, `put`, `patch`, `delete` | a hook on torioki at or below its path, or the list above it | by itself, unless it has `invalidates: false` |
 
 **Rules for the port of a hook**
 
@@ -269,8 +275,8 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 - **A POST without a body**: `api.post(url)` sends none, `post(url)` of `useApi` sent `{}`. `useUpdateAction` always sends an object.
   For a bare `post(url)` write `api.post(url, {})`.
 - **An empty answer** gives `undefined` where `res.json()` threw.
-- **`run` of an action never rejects.** `mutateAsync` of the two helpers does. Do not call `run` in a form that goes on after it (finding U-13).
-- **A write drops what is below its path**: after `POST /websites/{id}` every answer of `/websites/{id}/...` that is shown is asked for again, which the app did not do.
+- **`run` of an action never rejects.** `mutateAsync` of the two helpers does. Do not call `run` in a form that goes on after it, and do not read `error` after it: that is of the newest run (findings U-13 and U-26). Use `useWrite`.
+- **A bare write of the client drops what is below its path** (the two helpers do not): after `api.post('/websites/{id}')` every answer of `/websites/{id}/...` that is shown is asked for again, which the app did not do.
 - **`select`, `isPlaceholderData`, `refetchOnWindowFocus: true`, `refetchOnMount: false`, a POST as a query** (`useLoginQuery`),
   and the hooks that ask another server with `httpGet` have no example yet: stop and ask when a hook needs one.
 - **A hook does not make a resource by itself**: `resource(...)` in the body of a hook is made again for each render, and a
@@ -290,7 +296,7 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 8 infos); tests: 200 files, 1598 pass and 2 are expected failures (findings U-5 and U-7); `next build --turbo` succeeds, so
 React Compiler takes the helpers and the ported hooks at `all_errors` with no `'use no memo'`; the smoke flows pass on the
 dev server (18). In the browser, for the website flow: no warning of re-runes or torioki in the console; after the edit one
-`GET /api/websites/{id}`; after a create, an edit and a delete the list is asked for once each. Not run: the smoke flows on
+`GET /api/websites/{id}` (B3 saw a second one, aborted: U-15); after a create, an edit and a delete the list is asked for once each. Not run: the smoke flows on
 the production build; `SessionDeleteButton` by hand (its flow is not in the smoke flows); whether a tab that is hidden
 stops the interval.
 

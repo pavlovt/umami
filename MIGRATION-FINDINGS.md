@@ -3,7 +3,8 @@
 U-1 to U-20 were found with `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1 from npm; U-21 to U-23, and the
 `keyed` part of U-11, with the local builds of the same version numbers (see "Versions"). Three kinds: **bug** (the
 library does the wrong thing), **cannot replace** (the app needs what the library does not have), **rough** (it
-works, but the code got worse, or the docs led the wrong way).
+works, but the code got worse, or the docs led the wrong way). U-26 to U-30 come from the attack runs B3 and B4 and from the fixes after them (local builds).
+U-29 is of React Compiler, not of the libraries. Bugs that master has too are in the last section.
 
 | Id | Kind | Library | Blocked | In short |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,19 +19,24 @@ works, but the code got worse, or the docs led the wrong way).
 | U-9 | rough | re-runes | no | Shared state cannot be written while rendering, so a hook that stores its first value in render has no direct port |
 | U-10 | rough | re-runes | no | Nothing takes a change back: where `produce` of immer changed all or nothing, a change that throws halfway stays half made |
 | U-11 | cannot replace | re-runes, torioki | no (one helper works around it) | A resource of a component cannot follow a prop or a value of a hook: a `$derived` of a prop in its source keeps the first value, silently. `keyed` of the local build solves the core of it, but the helper stays as it is |
-| U-12 | bug | torioki, re-runes | no | A bound `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh by the `staleTime` of the call |
+| U-12 | bug | torioki, re-runes | no | A bound `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh by the `staleTime` of the call. A timer that drops the answer instead aborts a slow request at each tick |
 | U-13 | rough | torioki | no | `run` of an action never rejects, and gives `undefined` for a failure |
 | U-14 | rough | torioki | no (a DELETE drops nothing) | A page that deletes what it shows asks for it again; a resource has no `stop()` |
+| U-15 | rough | torioki | no (a POST drops nothing) | A write and then a drop of a tag: the second drop aborts what the first one asked for, and asks again |
 | U-17 | cannot replace | torioki | no (the helper remembers the error that was put away) | An `action` has no `reset()`: its error stays until the next run |
 | U-18 | rough | torioki | no (those hooks are a `query`) | A `resource` does not say whether what it shows is old, and `stale` of a `query` is more than `isPlaceholderData` was |
 | U-19 | cannot replace | torioki | no (a listener of the hook) | `refetchOnFocus` asks only for a stale answer: no `refetchOnWindowFocus: 'always'` |
 | U-20 | rough | torioki, re-runes | no | One `resource` or `query` is one call: a query that made several GETs becomes one per address |
-
 | U-21 | bug | re-runes (local build) | no (not used) | `keyed`: a family that is not itself an exported constant (in an object, or given by a function) never loads in a component |
 | U-22 | bug | torioki or re-runes (local build) | yes: `keyed` is not used in the helper | An answer that was dropped while nobody read it is given by the first render as settled: `loading` is `false`, then `true` |
 | U-23 | rough | torioki, re-runes (local build) | no (not used) | A shared or `keyed` resource does not see `vary`: the answer for one header value is shown under another |
 | U-24 | rough | re-runes | yes: the package pins the exact versions | A library built with the plugin imports `@re-runes/react/internal`; no page says how to publish one |
 | U-25 | rough | torioki (local build) | no | `torioki` asks for `@re-runes/*` `>=0.20.0` as peers, the local builds are 0.19.0 |
+| U-26 | bug | torioki | no (the helper keeps the outcome) | Two runs of one `action` at once: the failure of the first is lost, and `error` after `await run()` is of the other run |
+| U-27 | cannot replace | torioki | no (listeners of the app) | One option for the focus of the tab and the return of the network, and no wait for the network (`networkMode`) |
+| U-28 | bug | torioki | no (not used) | Several `query`s of one address with `refetchInterval` send two requests, one after the other, at each tick |
+| U-29 | bug | none (React Compiler) | no (a named type) | `typeof write.run` as a type in a function named `run`: the compiled function is `undefined` in some renders |
+| U-30 | rough | torioki (docs) | no | `re-runes.md` says that a `query` keeps two accounts apart; with the token in the client's `headers` it does not |
 
 ## Versions
 
@@ -270,8 +276,17 @@ pages say.
   source as it is now". Measured through the helper, not reduced to a script.
 - **Smallest input:** `const r = resource(() => ({ url: '/a', cache: { staleTime: 60_000 } }))`, read by a component, then `r.refetch()`.
 - **Test:** `useResource.test.tsx`, "refetchInterval asks again by itself, also while the answer is fresh" (it failed with `refetch()`).
-- **Done:** worked around: the timer calls `api.invalidate({ exact: path })`, and every resource that shows the answer asks
-  again, with one request. It does not ask while the tab is hidden, as TanStack Query did not. `useResource` gives no `refetch`.
+- **Done:** worked around: a timer calls `api.invalidate({ exact: path })`, and every resource that shows the answer asks
+  again. It does not ask while the tab is hidden, as TanStack Query did not. `useResource` gives no `refetch`.
+- **Corrected after B3 (findings 1 and 4).** This said "with one request", which held for one component and a fast server only. A drop
+  aborts the request that is under way and sends it again, so
+  - an answer slower than the interval was never shown (12 s against 10 s: nothing in 54 s, a request aborted at each tick);
+  - ten components, each with its timer, sent ten requests at each tick, nine of them aborted.
+  Now the wait begins when the last request has ended, a tick does nothing while a request runs, and of several components the first one
+  drops for all. The library has no plain way to say "ask again unless you are asking": `refetch()` does nothing for a fresh answer, a drop
+  aborts, and the `refetchInterval` of `query` has U-28.
+- **Tests:** "an answer slower than the refetchInterval is shown ...", "ten components with one refetchInterval ..." (both failed before).
+  In the browser: `migration/attacks/b3/slow-interval.mjs`, `board.mjs`.
 
 ## U-13: `run` of an action never rejects (rough)
 
@@ -281,7 +296,8 @@ pages say.
   answer gives. An action has one input and is made once, so the path and the parameters of the render go in with it.
 - **Smallest input:** `const save = action(() => api.post('/fails', {})); await save.run()` gives `undefined`.
 - **Test:** `useResource.test.tsx`, "a failed write rejects with the error of the API ...".
-- **Done:** the helpers read `error` after `run` and throw it. What would make it plain: `run` that says how it ended, as the one of a stream does.
+- **Done:** the helpers read `error` after `run` and threw it, which is wrong for two runs at once (U-26); now `useWrite.ts` keeps the outcome of
+  each run. What would make it plain: `run` that says how it ended, as the one of a stream does.
 
 ## U-14: a page that deletes what it shows asks for it again (rough)
 
@@ -291,9 +307,7 @@ pages say.
   says to call `stop()` of the query first; a resource has no `stop()`, and the form does not hold the resource of the provider.
 - **Smallest input:** a component that shows `resource(() => '/things/1')` and calls `api.delete('/things/1')`.
 - **Test:** `useResource.test.tsx`, "a DELETE drops nothing by itself ...".
-- **Done:** `useDeleteAction` sends `invalidates: false`, and `touch` says what is old, as before. A POST keeps the rule of torioki:
-  `POST /api/websites/{id}` and one `GET /api/websites/{id}`, also with the `touch` after it. To decide: whether the deletes
-  should name what they drop (`invalidates: [...]`) when all hooks are ported.
+- **Done:** `useDeleteAction` sends `invalidates: false`, and `touch` says what is old, as before. Since B3 a POST does the same (U-15).
 
 ## U-15: a POST followed by `touch` can ask for the same address twice (rough)
 
@@ -303,9 +317,13 @@ pages say.
   The same for pixels, for `GET /api/share/id/{id}` after its POST, and after a link edit for `GET /api/links` and
   `GET /api/links/{id}`. U3 saw one request for a website ("U3: the pattern"), so it is not always so. U4 batch 4: after saving or removing a
   saved replay, `GET .../replays/saved/{replayId}` and the list that is shown are each sent twice.
-- **Smallest input:** not reduced.
-- **Test:** none.
-- **Done:** left as it is, every `touch` stays. The screen is right; it is one request more than before.
+- **Why** (B3, finding 5): the write drops its path and the resource asks; the drop of the tag comes while that request runs, aborts it and
+  asks again. A write also drops what is below its path, such as `/websites/{id}/shares`, which the app did not ask for again.
+- **Smallest input:** a component that shows `/a` with the tag `t`; `await api.post('/a', {})`, and `api.invalidate({ tags: ['t'] })` once the
+  request of the first drop has left. In the same task it is one request. Seen in the browser (`migration/attacks/b3/fresh.mjs`), not reduced to a script.
+- **Test:** `useResource.test.tsx`, "a write drops nothing by itself: one touch after it is one request" (failed before).
+- **Done:** `useUpdateAction` sends `invalidates: false`, as `useDeleteAction` does. Every `touch` and `invalidateQueries` of master is still
+  there (compared by script over the changed files), so what is asked for after a write is what master asked for. A bare `api.post` keeps the rule of torioki.
 
 ## U-16: React Compiler reads `share.parameters` in the render when `'use no memo'` goes (app, rough)
 
@@ -415,3 +433,81 @@ URL, where one page takes the place of another. Nothing was added.
 - **Library:** torioki (local build). Its `peerDependencies` ask for `@re-runes/core`, `react` >= 0.20.0; the builds beside it are numbered 0.19.0.
   A consumer of the components package who installs both gets a peer warning (an error under strict peers). Read from the manifests; no install
   of the built package was run.
+
+## U-26: two runs of one `action` at once get each other's outcome (bug)
+
+- **Library:** torioki (`createAction`, `dist/reactive.js`). **App files:** `useWrite.ts`, under `useUpdateAction.ts`, `useDeleteAction.ts` and
+  `useTwoFactorVerifyMutation.ts`. Found by B3 (finding 3).
+- **What happened:** `error` is of the run that was started last, and a run that fails after a newer one was started gives `undefined` and
+  leaves no trace. The helpers read `error` after `await run()`, so a first write that failed was given as a success, and one that succeeded
+  as a failure. In Admin > Security, with the switch pressed twice, the server required two-factor for all and the switch went on showing "off".
+  U-13 says only that `run` never rejects.
+- **Smallest input:** `const w = action(api, f); const a = w.run(1); w.run(2)`: there is no way to learn that `a` failed.
+- **Test:** `useResource.test.tsx`, "two writes at once each get their own outcome" (two cases, both failed before). `migration/attacks/b3/overlap.mjs`
+  (the library alone) and `overlap-ui.mjs`.
+- **Done:** worked around: the function given to `action` puts the outcome into the input of its own run, and `mutateAsync` reads it there. `error`
+  and `isPending` that a form shows are those of the `action`: the error is of the newest write, as with TanStack Query.
+
+## U-27: one option for the focus of the tab and for the return of the network (cannot replace)
+
+- **Library:** torioki (`watchReturn`, `dist/reactive.js`; `refetchOnFocus` of `resource` and `query`). **App files:** `useResource.ts`,
+  `src/lib/online.ts`. Found by B3 (finding 2).
+- **What happened:** the QueryClient of master turned off `refetchOnWindowFocus` only. `refetchOnReconnect` and `networkMode: 'online'` were on by
+  default: a request without a connection waited, and what had failed or was stale was asked for again when the connection was back.
+  `refetchOnFocus` is for both events, so with it off a page that lost its connection stayed empty, and with it on each return to the tab
+  would ask. Nothing makes a request wait for the connection.
+- **Smallest input:** `resource(() => '/a')` whose request fails, then `window.dispatchEvent(new Event('online'))`: nothing is sent.
+- **Tests:** `useResource.test.tsx`: "a request that failed is sent again when the connection is back, and not when the tab is shown", "the connection is
+  back: a stale answer ...", "without a connection a request waits, also a write ..." (all failed before). `migration/attacks/b3/offline.mjs`.
+- **Done:** by the app. `useResource` listens to `online` and asks again for what failed or is stale. The `fetch` of both clients holds a GET between
+  `offline` and `online`, and `useWrite` holds a write, as TanStack Query did (also without a look at `navigator.onLine`).
+- **What still differs:** while a request waits, `isFetching` (and `isLoading` with no data) is `true`, where a paused query gave `false`: a panel shows
+  its spinner in place of "no data". The bare `api.get` of `ExportButton` waits too. The sign-in check of `useLoginQuery`, a POST as a `resource`, does
+  neither; it runs when the app is loaded, so a connection is there.
+- **What would make it plain:** `refetchOnReconnect` apart from `refetchOnFocus`.
+
+## U-28: several queries with one `refetchInterval` ask twice at each tick (bug)
+
+- **Library:** torioki (`query`; `dist/fetch.js`, "A request that ran before a `reload` was asked for ..."). **App file:** none; seen while U-12 was
+  corrected: `refetchInterval` of `query` waits from the last answer, which is right for a slow server.
+- **What happened:** ten components, each with a `query` of one address and `refetchInterval: 300`, an answer of 30 ms: one request at first, then at
+  the tick two, one after the other. Each timer asks with `reload`. The first sends; the others do not share a request that ran before
+  they asked, wait for its end, and send one more. TanStack Query sends one.
+- **Smallest input:** not reduced below ten components.
+- **Test:** none kept: "ten components with one refetchInterval ..." failed with 3 requests in place of 2 when the helper made such a `query`.
+- **Done:** not used. The helper has its own timer (U-12).
+
+## U-29: a type that names the function it is in breaks the compiled function (bug, React Compiler)
+
+- **Library:** none: `babel-plugin-react-compiler` alone, on the source without re-runes, writes the same. **App file:** `useWrite.ts`.
+- **What happened:** the first version of the helper for U-26 had `const job: Parameters<typeof write.run>[0] = { input }` in `async function run(input)`.
+  The compiler takes the `run` of the type for the function itself and writes `let run; if (changed) { async function run() {...} }`, so `run` is
+  `undefined` in each render where its values changed. "write.run is not a function" at the second press. Type check, ESLint and all unit tests passed
+  (Vitest does not run the compiler); only the browser showed it.
+- **Smallest input:** `function useX(send) { const write = useMade(send); async function run(input) { const job: Parameters<typeof write.run>[0] = { input };
+  await write.run(job); } return { run }; }`. With `typeof write.other` it is right.
+- **Test:** none in Vitest; `migration/attacks/b3/overlap-ui.mjs` fails with it.
+- **Done:** a named type.
+
+## U-30: the docs say that a `query` keeps two accounts apart (rough)
+
+- **Library:** torioki, `docs/re-runes.md`, "resource or query": "Two accounts in one tab: kept apart by the key of the cache", "A query needs none of it".
+  Found by B4 (B4-3). `docs/cache.md` says that the credentials of the client itself are one account, so the two pages disagree.
+- **What happened:** with the token in `headers` of `createClient`, a `query` read as A and then as B gives the answer of A, also from a new `query`: 1 request.
+  A `resource` does the same. With `vary: ['authorization']` or `scope: () => token` both give the answer of B (2 requests).
+- **Smallest input:** `createClient({ headers: () => ({ authorization: token }) })`, a `query` of `/a`, and another `token` before the second read.
+- **Test:** `migration/attacks/b4/lib-query-account.mjs`, `lib-account.mjs`.
+- **Done:** nothing in the app: it is the state of master too (B4-2 below).
+
+## Bugs of the app that master has too
+
+Found by the attack runs, not from the port, and **not fixed**. Master was compared by its code, not run.
+
+- **B4-1: signed out in another tab, the app ends in an endless redirect on a blank page.** `src/app/page.tsx` sends to `/login` as there is no token,
+  `src/app/login/LoginPage.tsx` sends to `/` as `app.user` is still set: 220 navigations in 8 s, until a reload. From use: sign out in
+  tab 2, then open a team not yet loaded in tab 1 (its 401 makes `App.tsx` go to `/`). `node migration/attacks/b4/switch.mjs E`.
+- **B4-2: after a switch of the account in another tab, the answers of the first user are shown for up to 60 s.** The cache has no user in its keys
+  (`src/lib/api.rune.ts`; in master the query keys had none either), and `app.user` stays the first one until a reload. Not reached in one tab:
+  the sign-out loads the page anew. `node migration/attacks/b4/switch.mjs C`.
+
+The attack runs, with what held and what was not covered: `migration/attacks/b3/FINDINGS.md`, `migration/attacks/b4/FINDINGS.md`.
