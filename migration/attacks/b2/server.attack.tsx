@@ -1,3 +1,4 @@
+// @ts-nocheck: an attack script, kept as it was run.
 // @vitest-environment node
 // The rune files on a server (no `document`): what a render may write, what stays for the next
 // request, and whether a render asks for anything.

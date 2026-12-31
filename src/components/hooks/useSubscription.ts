@@ -47,9 +47,14 @@ export function useSubscription(teamId?: string | null) {
       }
     };
 
+    // Both: another window can have the change while this one stays visible.
     document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
 
-    return () => document.removeEventListener('visibilitychange', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
   });
 
   function hasFeature(feature: FeatureName): boolean {

@@ -1,4 +1,4 @@
-import { api } from '@/lib/api.rune';
+import { type ApiError, api } from '@/lib/api.rune';
 import { buildPath } from '@/lib/url';
 import { touch } from '@/store/modified.rune';
 import type { WriteOptions } from './useUpdateAction';
@@ -12,7 +12,16 @@ export function useDeleteAction<Out = any>(path: string, params?: Record<string,
   const write = useWrite((url: string) => api.delete<Out>(url, { invalidates: false }));
 
   async function mutateAsync(_data?: unknown, options?: WriteOptions<Out>) {
-    const answer = await write.run(buildPath(path, params));
+    let answer: Out;
+
+    try {
+      answer = await write.run(buildPath(path, params));
+    } catch (error) {
+      if (write.mounted()) {
+        void options?.onError?.(error as ApiError);
+      }
+      throw error;
+    }
 
     if (write.mounted()) {
       void options?.onSuccess?.(answer);

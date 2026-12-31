@@ -531,3 +531,21 @@ No port regression and no bug of the libraries.
   an invalid timezone, breaks pages.
 - **re-runes, documented:** module-level state written on the server stays for the next request, with no warning.
   No server entry of the app imports a store.
+
+## Found by the time and reload attacks (B5, `migration/attacks/b5/FINDINGS.md`)
+
+No leak: the heap stays flat at about 31 to 33 MB over 1200 navigations. Edits under `next dev` recover; a code
+edit of `app.rune.ts` or of a module it imports resets component state.
+
+- **B5-F1, re-runes with React Compiler on Turbopack, rough:** a production stack in a component or hook points at
+  wrong lines (line 10 maps to 55). Turbopack drops the loader maps and React Compiler does not keep the lines;
+  `master` has no compiler. The statement in re-runes `docs/limits.md` that lines stay does not hold here. A rune
+  file without compiled components maps correctly. Smallest input: a `throw` in `TimeFormatSetting.tsx`.
+- **B5-F2, rough, cause not established:** the dev error overlay shows unrelated frames for a render throw in that
+  component. Seen on one component.
+
+## Found by the bug hunt over the diff (B6, `migration/attacks/b6/findings/`)
+
+No confirmed regression. Fixed from code reading: the subscription is asked again on window focus too (the
+listener was for visibility only), and `useDeleteAction` calls `onError`. Left, the same on master:
+`handleAddColumn` in `BoardEditRow.tsx` would throw for an unknown row id, which the UI cannot give.
