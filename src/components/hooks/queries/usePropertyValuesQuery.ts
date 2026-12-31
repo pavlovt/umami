@@ -1,8 +1,8 @@
 import { serializePropertyFilters } from '@/lib/params';
-import type { PropertyFilter, ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
+import type { PropertyFilter } from '@/lib/types';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 import type { PropertyDataSource } from './usePropertyFieldsQuery';
 
 export function usePropertyValuesQuery(
@@ -12,47 +12,29 @@ export function usePropertyValuesQuery(
   dataType?: number,
   propertyFilters: PropertyFilter[] = [],
   eventName?: string,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const params = useFilterParameters({ includePagination: false });
 
-  return useQuery<any>({
-    queryKey: [
-      `websites:${source}-data:values`,
-      {
-        websiteId,
-        propertyName,
-        dataType,
-        eventName,
-        propertyFilters,
-        startAt,
-        endAt,
-        unit,
-        timezone,
-        ...params,
-      },
-    ],
-    queryFn: () =>
-      get(
-        source === 'event'
-          ? `/websites/${websiteId}/event-data/values`
-          : `/websites/${websiteId}/session-data/values`,
-        {
-          ...params,
-          ...(source === 'event' && eventName ? { eventName } : {}),
-          startAt,
-          endAt,
-          unit,
-          timezone,
-          propertyName,
-          dataType,
-          ...serializePropertyFilters(propertyFilters),
-        },
-      ),
-    enabled: !!(websiteId && propertyName),
-    ...options,
-  });
+  return useResource<any>(
+    source === 'event'
+      ? `/websites/${websiteId}/event-data/values`
+      : `/websites/${websiteId}/session-data/values`,
+    {
+      ...params,
+      ...(source === 'event' && eventName ? { eventName } : {}),
+      startAt,
+      endAt,
+      unit,
+      timezone,
+      propertyName,
+      dataType,
+      ...serializePropertyFilters(propertyFilters),
+    },
+    {
+      enabled: !!(websiteId && propertyName),
+      ...options,
+    },
+  );
 }

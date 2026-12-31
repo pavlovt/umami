@@ -13,7 +13,8 @@ import { endOfDay, subMonths } from 'date-fns';
 import { useState } from 'react';
 import { ComboBox } from '@/components/common/ComboBox';
 import { Empty } from '@/components/common/Empty';
-import { useApi, useMessages, useMobile } from '@/components/hooks';
+import { useMessages, useMobile } from '@/components/hooks';
+import { useResource } from '@/components/hooks/useResource';
 import { X } from '@/components/icons';
 
 export function getEventDataDateRange() {
@@ -36,26 +37,23 @@ function PropertySelect({
   onChange?: (value: string) => void;
   onPropertyChange?: (value: string) => void;
 }) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { t, messages } = useMessages();
   const [search, setSearch] = useState(value ?? '');
   const searchValue = useDebounce(search, 300);
   const { startAt, endAt } = getEventDataDateRange();
 
-  const { data, isLoading } = useQuery<
+  const { data, isLoading } = useResource<
     Array<{ eventName: string; propertyName: string; total: number }>
-  >({
-    queryKey: ['event-data:properties', { websiteId, eventName, searchValue, startAt, endAt }],
-    queryFn: () =>
-      get(`/websites/${websiteId}/event-data/properties`, {
-        startAt,
-        endAt,
-        ...(eventName ? { event: eventName } : {}),
-        ...(searchValue ? { propertyName: searchValue } : {}),
-      }),
-    enabled: !!websiteId,
-  });
+  >(
+    `/websites/${websiteId}/event-data/properties`,
+    {
+      startAt,
+      endAt,
+      ...(eventName ? { event: eventName } : {}),
+      ...(searchValue ? { propertyName: searchValue } : {}),
+    },
+    { enabled: !!websiteId },
+  );
 
   const properties: string[] = Array.from(new Set<string>(data?.map(d => d.propertyName) ?? []));
 
@@ -99,22 +97,14 @@ function ValueSelect({
   value?: string;
   onChange?: (value: string) => void;
 }) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { t, messages } = useMessages();
   const { startAt, endAt } = getEventDataDateRange();
 
-  const { data, isLoading } = useQuery<Array<{ value: string; total: number }>>({
-    queryKey: ['event-data:values', { websiteId, eventName, propertyName, startAt, endAt }],
-    queryFn: () =>
-      get(`/websites/${websiteId}/event-data/values`, {
-        startAt,
-        endAt,
-        event: eventName,
-        propertyName,
-      }),
-    enabled: !!(websiteId && eventName && propertyName),
-  });
+  const { data, isLoading } = useResource<Array<{ value: string; total: number }>>(
+    `/websites/${websiteId}/event-data/values`,
+    { startAt, endAt, event: eventName, propertyName },
+    { enabled: !!(websiteId && eventName && propertyName) },
+  );
 
   const values: string[] = data?.map(d => d.value) ?? [];
 

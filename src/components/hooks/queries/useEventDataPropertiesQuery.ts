@@ -1,28 +1,23 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
-export function useEventDataPropertiesQuery(websiteId: string, options?: ReactQueryOptions) {
-  'use no memo';
-  const { get, useQuery } = useApi();
+export function useEventDataPropertiesQuery(websiteId: string, options?: ResourceOptions) {
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });
 
-  return useQuery<any>({
-    queryKey: [
-      'websites:event-data:properties',
-      { websiteId, startAt, endAt, unit, timezone, ...filters },
-    ],
-    queryFn: () =>
-      get(`/websites/${websiteId}/event-data/properties`, {
-        startAt,
-        endAt,
-        unit,
-        timezone,
-        ...filters,
-      }),
-    enabled: !!websiteId,
-    ...options,
-  });
+  return useResource<any>(
+    `/websites/${websiteId}/event-data/properties`,
+    {
+      startAt,
+      endAt,
+      unit,
+      timezone,
+      ...filters,
+    },
+    {
+      enabled: !!websiteId,
+      ...options,
+    },
+  );
 }

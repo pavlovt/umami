@@ -1,8 +1,8 @@
 import { serializePropertyFilters } from '@/lib/params';
-import type { EventDataSeriesPoint, PropertyFilter, ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
+import type { EventDataSeriesPoint, PropertyFilter } from '@/lib/types';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 import type { PropertyDataSource } from './usePropertyFieldsQuery';
 
 export function usePropertyArraySeriesQuery(
@@ -11,45 +11,28 @@ export function usePropertyArraySeriesQuery(
   propertyName: string,
   propertyFilters: PropertyFilter[] = [],
   eventName?: string,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const params = useFilterParameters({ includePagination: false });
 
-  return useQuery<EventDataSeriesPoint[]>({
-    queryKey: [
-      `websites:${source}-data:array-series`,
-      {
-        websiteId,
-        propertyName,
-        eventName,
-        propertyFilters,
-        startAt,
-        endAt,
-        unit,
-        timezone,
-        ...params,
-      },
-    ],
-    queryFn: () =>
-      get(
-        source === 'event'
-          ? `/websites/${websiteId}/event-data-pivot/array-series`
-          : `/websites/${websiteId}/session-data/array-series`,
-        {
-          ...(source === 'event' ? { eventName } : {}),
-          propertyName,
-          startAt,
-          endAt,
-          unit,
-          timezone,
-          ...serializePropertyFilters(propertyFilters),
-          ...params,
-        },
-      ),
-    enabled: !!(websiteId && propertyName && (source === 'session' || eventName)),
-    ...options,
-  });
+  return useResource<EventDataSeriesPoint[]>(
+    source === 'event'
+      ? `/websites/${websiteId}/event-data-pivot/array-series`
+      : `/websites/${websiteId}/session-data/array-series`,
+    {
+      ...(source === 'event' ? { eventName } : {}),
+      propertyName,
+      startAt,
+      endAt,
+      unit,
+      timezone,
+      ...serializePropertyFilters(propertyFilters),
+      ...params,
+    },
+    {
+      enabled: !!(websiteId && propertyName && (source === 'session' || eventName)),
+      ...options,
+    },
+  );
 }

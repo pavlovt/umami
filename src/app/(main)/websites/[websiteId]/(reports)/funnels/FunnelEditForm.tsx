@@ -17,12 +17,12 @@ import {
 } from '@umami/react-zen';
 import { Fragment, useState } from 'react';
 import {
-  useApi,
   useFunnelDefinitionQuery,
   useMessages,
   useMobile,
-  useUpdateQuery,
+  useUpdateAction,
 } from '@/components/hooks';
+import { useResource } from '@/components/hooks/useResource';
 import { Plus, X } from '@/components/icons';
 import { ActionSelect } from '@/components/input/ActionSelect';
 import { LookupField } from '@/components/input/LookupField';
@@ -41,23 +41,16 @@ function StepRow({
   initialEventName?: string;
   onRemove: () => void;
 }) {
-  'use no memo';
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
-  const { get, useQuery } = useApi();
   const [eventName, setEventName] = useState(initialEventName ?? '');
   const { startAt, endAt } = getEventDataDateRange();
 
-  const { data: eventProperties } = useQuery<Array<{ propertyName: string }>>({
-    queryKey: ['event-data:properties', { websiteId, eventName, searchValue: '', startAt, endAt }],
-    queryFn: () =>
-      get(`/websites/${websiteId}/event-data/properties`, {
-        startAt,
-        endAt,
-        ...(eventName ? { event: eventName } : {}),
-      }),
-    enabled: !!websiteId && !!eventName,
-  });
+  const { data: eventProperties } = useResource<Array<{ propertyName: string }>>(
+    `/websites/${websiteId}/event-data/properties`,
+    { startAt, endAt, ...(eventName ? { event: eventName } : {}) },
+    { enabled: !!websiteId && !!eventName },
+  );
 
   const hasEventData = (eventProperties?.length ?? 0) > 0;
 
@@ -169,7 +162,7 @@ export function FunnelEditForm({
 }) {
   const { t, labels } = useMessages();
   const { data, isLoading } = useFunnelDefinitionQuery(websiteId, id);
-  const { mutateAsync, error, isPending, touch } = useUpdateQuery(
+  const { mutateAsync, error, isPending, touch } = useUpdateAction(
     `/websites/${websiteId}/funnels${id ? `/${id}` : ''}`,
   );
 
