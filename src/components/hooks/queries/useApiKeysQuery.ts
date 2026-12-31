@@ -10,6 +10,7 @@ export interface ApiKeyData {
 }
 
 export function useApiKeysQuery() {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified('api-keys');
 

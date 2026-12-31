@@ -62,6 +62,7 @@ export function BoardProvider({
   editing?: boolean;
   children: ReactNode;
 }) {
+  'use no memo';
   const { data, isFetching, isLoading } = useBoardQuery(boardId);
   const { post, useMutation } = useApi();
   const { touch } = useModified();

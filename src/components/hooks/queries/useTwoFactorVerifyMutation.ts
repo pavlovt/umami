@@ -8,6 +8,7 @@ interface TwoFactorVerifyParams {
 }
 
 export function useTwoFactorVerifyMutation() {
+  'use no memo';
   const { useMutation } = useApi();
   const basePath = process.env.basePath || '';
 

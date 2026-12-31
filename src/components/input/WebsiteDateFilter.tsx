@@ -20,6 +20,7 @@ export function WebsiteDateFilter({
   showButtons = true,
   allowCompare,
 }: WebsiteDateFilterProps) {
+  'use no memo';
   const { dateRange, isAllTime, isCustomRange } = useDateRange();
   const { t, labels } = useMessages();
   const {

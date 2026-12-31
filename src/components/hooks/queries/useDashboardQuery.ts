@@ -4,6 +4,7 @@ import { useApi } from '../useApi';
 import { useModified } from '../useModified';
 
 export function useDashboardQuery(options?: ReactQueryOptions) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified('dashboard');
 

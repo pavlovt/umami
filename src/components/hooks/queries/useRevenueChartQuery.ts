@@ -13,6 +13,7 @@ export function useRevenueChartQuery(
   currency: string,
   options?: ReactQueryOptions<RevenueChartData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, timezone, unit } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });

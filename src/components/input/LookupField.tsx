@@ -23,6 +23,7 @@ export function LookupField({
   onValueChange,
   ...props
 }: LookupFieldProps) {
+  'use no memo';
   const { t, messages } = useMessages();
   const [search, setSearch] = useState(value);
   const searchValue = useDebounce(search, 300);

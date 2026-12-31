@@ -7,6 +7,7 @@ export function useSessionActivityQuery(
   endDate: Date,
   distinctId?: string,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
 
   return useQuery({

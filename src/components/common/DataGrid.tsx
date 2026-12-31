@@ -55,6 +55,7 @@ export function DataGrid({
   renderEmpty = () => <Empty />,
   children,
 }: DataGridProps) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { data, error, isLoading, isFetching } = query;
   const { router, updateParams, query: queryParams } = useNavigation();

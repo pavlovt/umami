@@ -12,6 +12,7 @@ export function useWebsitePageviewsQuery(
   { websiteId, compare }: { websiteId: string; compare?: string },
   options?: ReactQueryOptions<WebsitePageviewsData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const queryParams = useFilterParameters();

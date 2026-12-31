@@ -4,6 +4,7 @@ import { useApi } from '../useApi';
 import { useModified } from '../useModified';
 
 export function useTeamQuery(teamId: string, options?: ReactQueryOptions) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`teams:${teamId}`);
 

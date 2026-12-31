@@ -46,6 +46,7 @@ function DistributionBarChartComponent({
   stacked = false,
   horizontal = true,
 }: DistributionBarChartProps) {
+  'use no memo';
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const { theme } = useTheme();
   const { colors } = useMemo(() => getThemeColors(theme), [theme]);

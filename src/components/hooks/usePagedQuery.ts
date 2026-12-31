@@ -14,6 +14,7 @@ export function usePagedQuery<TData = any, TError = Error>({
   queryKey: readonly unknown[];
   queryFn: (params?: object) => Promise<PageResult<TData>> | PageResult<TData>;
 }): UseQueryResult<PageResult<TData>, TError> {
+  'use no memo';
   const {
     query: { page, search, orderBy, sortDescending },
   } = useNavigation();

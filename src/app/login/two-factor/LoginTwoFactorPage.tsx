@@ -21,6 +21,7 @@ import { consumeReturnUrl } from '@/lib/return-url';
 import { setUser } from '@/store/app';
 
 export function LoginTwoFactorPage() {
+  'use no memo';
   const { t, labels, messages, getErrorMessage } = useMessages();
   const router = useRouter();
   const { mutateAsync, isPending } = useTwoFactorVerifyMutation();

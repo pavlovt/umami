@@ -22,6 +22,7 @@ const selectValueStyle = {
 };
 
 export function EventProperties({ websiteId }: { websiteId: string }) {
+  'use no memo';
   const [eventName, setEventName] = useState('');
   const [eventSearch, setEventSearch] = useState('');
   const [propertyName, setPropertyName] = useState('');

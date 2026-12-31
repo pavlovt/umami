@@ -21,6 +21,7 @@ export function SimpleShareCreateForm({
   onSave?: () => void;
   onCancel?: () => void;
 }) {
+  'use no memo';
   const { post } = useApi();
   const { touch } = useModified();
   const { t, labels, getErrorMessage } = useMessages();

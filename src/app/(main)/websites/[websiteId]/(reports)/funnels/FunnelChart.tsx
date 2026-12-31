@@ -28,6 +28,7 @@ export function ConversionChart({
   isLoading?: boolean;
   error?: unknown;
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { timezone } = useTimezone();
   const {

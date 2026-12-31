@@ -14,6 +14,7 @@ const FEATURES = {
 export type FeatureName = keyof typeof FEATURES;
 
 export function useSubscription(teamId?: string | null) {
+  'use no memo';
   const userId = useApp(state => state.user?.id);
   const config = useConfig();
   const { get, useQuery } = useApi();

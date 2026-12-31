@@ -8,6 +8,7 @@ export function useWebsiteEventsSeriesQuery(
   params?: { limit?: number },
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const filters = useFilterParameters();

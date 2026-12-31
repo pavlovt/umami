@@ -9,6 +9,7 @@ export interface TwoFactorStatusData {
 }
 
 export function useTwoFactorStatusQuery(enabled: boolean) {
+  'use no memo';
   const { get, useQuery } = useApi();
 
   return useQuery<TwoFactorStatusData>({

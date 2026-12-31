@@ -7,6 +7,7 @@ type DateRange = {
 };
 
 export function useDateRangeQuery(websiteId: string, options?: ReactQueryOptions) {
+  'use no memo';
   const { get, useQuery } = useApi();
 
   const { data } = useQuery<DateRange>({

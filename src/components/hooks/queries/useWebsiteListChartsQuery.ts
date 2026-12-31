@@ -8,6 +8,7 @@ export interface WebsiteListChartsResponse {
 }
 
 function useListChartsQuery(queryKey: string, path: string, idsInput: string[]) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { timezone, canonicalizeTimezone } = useTimezone();
 

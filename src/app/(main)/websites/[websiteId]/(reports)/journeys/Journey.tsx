@@ -29,6 +29,7 @@ const EVENT_TYPES = {
 };
 
 export function Journey({ websiteId, steps, startStep, endStep, view }: JourneyProps) {
+  'use no memo';
   const [selectedNode, setSelectedNode] = useState(null);
   const [activeNode, setActiveNode] = useState(null);
   const { t, labels } = useMessages();

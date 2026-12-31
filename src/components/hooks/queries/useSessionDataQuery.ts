@@ -1,6 +1,7 @@
 import { useApi } from '../useApi';
 
 export function useSessionDataQuery(websiteId: string, sessionId: string) {
+  'use no memo';
   const { get, useQuery } = useApi();
 
   return useQuery({

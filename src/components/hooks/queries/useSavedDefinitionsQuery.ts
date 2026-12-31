@@ -19,6 +19,7 @@ function useDefinitionsQuery(
   });
 }
 function useDefinitionQuery(feature: 'funnels' | 'goals', websiteId: string, id: string) {
+  'use no memo';
   const { modified } = useModified(`websites:${feature}`);
   const { get, useQuery } = useApi();
   return useQuery<Omit<Report, 'parameters'> & { parameters: any }>({

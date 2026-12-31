@@ -34,6 +34,7 @@ export function MetricsExpandedTable({
   onClose,
   children,
 }: MetricsExpandedTableProps) {
+  'use no memo';
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const { t, labels } = useMessages();

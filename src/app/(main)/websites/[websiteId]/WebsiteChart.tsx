@@ -30,6 +30,7 @@ export function WebsiteChart({
   onAnnotationMoreClick?: (range: AnnotationRange) => void;
   legendActions?: ReactNode;
 }) {
+  'use no memo';
   const { timezone, fromUtc, toUtc } = useTimezone();
   const { dateRange, dateCompare } = useDateRange({ timezone: timezone });
   const { startDate, endDate, unit, value } = dateRange;

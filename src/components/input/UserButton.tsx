@@ -38,6 +38,7 @@ export interface UserButtonProps {
 }
 
 export function UserButton({ showText = true, onClose }: UserButtonProps) {
+  'use no memo';
   const { user } = useLoginQuery();
   const { cloudMode } = useConfig();
   const { t, labels } = useMessages();

@@ -27,6 +27,7 @@ export function LoadingPanel({
   children,
   ...props
 }: LoadingPanelProps): ReactNode {
+  'use no memo';
   const empty = isEmpty ?? checkEmpty(data);
 
   // Show loading spinner only if no data exists

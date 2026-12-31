@@ -25,6 +25,7 @@ export function RevenueChart({
   currency,
   allowBarDrill,
 }: RevenueChartProps) {
+  'use no memo';
   const { t, labels } = useMessages();
   const handleBarClick = useBarDrillDown(unit, allowBarDrill);
   const { locale, dateLocale } = useLocale();

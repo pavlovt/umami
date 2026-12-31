@@ -17,6 +17,7 @@ export function SessionPropertyChart({
   propertyName: string;
   propertyFilters?: PropertyFilter[];
 }) {
+  'use no memo';
   const statsQuery = useSessionDataActivityStatsQuery(websiteId, propertyName, propertyFilters);
   const rows = statsQuery.data ?? [];
   const { t, labels } = useMessages();

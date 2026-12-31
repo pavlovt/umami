@@ -50,6 +50,7 @@ export function BoardComponentSelect({
   onSelect: (config: BoardComponentConfig) => void;
   onClose: () => void;
 }) {
+  'use no memo';
   const { t, labels, messages } = useMessages();
   const { get, useQuery } = useApi();
   const initialEntity = getComponentEntity(initialConfig);

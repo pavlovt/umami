@@ -22,6 +22,7 @@ export function SimpleShareEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
+  'use no memo';
   const { t, labels, getErrorMessage } = useMessages();
   const config = useConfig();
   const { get, post } = useApi();

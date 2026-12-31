@@ -39,6 +39,7 @@ export function ChartAnnotationMarkers({
   onClick?: (annotations: ChartAnnotation[]) => void;
   onMoreClick?: (annotations: ChartAnnotation[]) => void;
 }) {
+  'use no memo';
   const { theme } = useTheme();
   const { locale } = useLocale();
   const { t, labels } = useMessages();

@@ -32,6 +32,7 @@ export function AnnotationEditForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
+  'use no memo';
   const { t, labels, messages, getErrorMessage } = useMessages();
   const { locale } = useLocale();
   const { toUtc, fromUtc } = useTimezone();

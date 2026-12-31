@@ -4,6 +4,7 @@ import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
 
 export function useEventDataQuery(websiteId: string, eventId: string, options?: ReactQueryOptions) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const params = useFilterParameters();

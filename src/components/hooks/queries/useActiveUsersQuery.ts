@@ -2,6 +2,7 @@ import type { ReactQueryOptions } from '@/lib/types';
 import { useApi } from '../useApi';
 
 export function useActiveUsersQuery(websiteId: string, options?: ReactQueryOptions) {
+  'use no memo';
   const { get, useQuery } = useApi();
   return useQuery<any>({
     queryKey: ['websites:active', websiteId],

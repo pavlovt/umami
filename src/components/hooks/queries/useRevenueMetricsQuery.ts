@@ -17,6 +17,7 @@ export function useRevenueMetricsQuery(
   params: { type: RevenueMetricType; currency: string },
   options?: ReactQueryOptions<RevenueMetricsData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });

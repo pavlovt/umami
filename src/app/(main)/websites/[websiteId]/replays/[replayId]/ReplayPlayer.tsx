@@ -24,6 +24,7 @@ function destroyReplayPlayer(player: { $destroy?: () => void } | null) {
 }
 
 export function ReplayPlayer({ events }: { events: any[] }) {
+  'use no memo';
   const playerWrapperRef = useRef<HTMLDivElement>(null);
   const playerRootRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<any>(null);

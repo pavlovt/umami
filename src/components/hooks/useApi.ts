@@ -16,6 +16,7 @@ async function handleResponse(res: FetchResponse): Promise<any> {
 }
 
 export function useApi() {
+  'use no memo';
   const shareId = useApp(state => state.share?.shareId);
   const shareToken = useApp(state => state.shareToken?.token);
 

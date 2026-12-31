@@ -11,6 +11,7 @@ export function useAnalyticsQuery<T>(
   params: AnalyticsParameters & Record<string, any>,
   options?: ReactQueryOptions<T>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, timezone, unit } = useDateParameters();
   const { toUtc } = useTimezone();

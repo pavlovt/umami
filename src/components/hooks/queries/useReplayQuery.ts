@@ -11,6 +11,7 @@ export function useReplayQuery(
   replayId: string,
   options: ReplayQueryOptions = {},
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { until, chunkIndex, eventIndex } = options;
 

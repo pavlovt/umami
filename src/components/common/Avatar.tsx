@@ -6,6 +6,7 @@ import { getColor, getPastel } from '@/lib/colors';
 const style = new Style(lorelei);
 
 export function Avatar({ seed, size = 128, ...props }: { seed: string; size?: number }) {
+  'use no memo';
   const backgroundColor = getPastel(getColor(seed), 4);
 
   const avatar = useMemo(() => {

@@ -3,6 +3,7 @@ import { setShareData, useApp } from '@/store/app';
 import { useApi } from '../useApi';
 
 export function useShareTokenQuery(slug: string) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const shareId = useApp(state => state.share?.shareId);
   const shareToken = useApp(state => state.shareToken?.token);

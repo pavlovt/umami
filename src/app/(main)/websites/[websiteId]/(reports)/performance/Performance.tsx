@@ -95,6 +95,7 @@ const PERCENTILES = [
 ] as const;
 
 export function Performance({ websiteId, startDate, endDate, unit }: PerformanceProps) {
+  'use no memo';
   const [selectedMetric, setSelectedMetric] = useState<string>('lcp');
   const [selectedPercentile, setSelectedPercentile] = useState<'p50' | 'p75' | 'p95'>('p75');
   const { t, labels } = useMessages();

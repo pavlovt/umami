@@ -33,6 +33,7 @@ export function PropertyNumericChart({
   propertyFilters?: PropertyFilter[];
   eventName?: string;
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { theme } = useTheme();
   const { timezone } = useTimezone();

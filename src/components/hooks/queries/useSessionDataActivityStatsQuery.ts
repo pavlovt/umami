@@ -10,6 +10,7 @@ export function useSessionDataActivityStatsQuery(
   propertyFilters: PropertyFilter[] = [],
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const params = useFilterParameters({ includePagination: false });

@@ -41,6 +41,7 @@ function StepRow({
   initialEventName?: string;
   onRemove: () => void;
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
   const { get, useQuery } = useApi();

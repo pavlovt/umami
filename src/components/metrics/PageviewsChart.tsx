@@ -19,6 +19,7 @@ export interface PageviewsChartProps extends BarChartProps {
 }
 
 export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: PageviewsChartProps) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { theme } = useTheme();
   const { locale, dateLocale } = useLocale();

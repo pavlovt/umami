@@ -8,6 +8,7 @@ export function useSessionDataValuesQuery(
   propertyName: string,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, unit, timezone } = useDateParameters();
   const filters = useFilterParameters();

@@ -22,6 +22,7 @@ export interface EventsChartProps extends BarChartProps {
 }
 
 export function EventsChart({ websiteId, focusLabel, limit, allowBarDrill }: EventsChartProps) {
+  'use no memo';
   const { timezone } = useTimezone();
   const {
     dateRange: { startDate, endDate, unit },

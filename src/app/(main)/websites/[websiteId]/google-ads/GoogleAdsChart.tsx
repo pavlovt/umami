@@ -49,6 +49,7 @@ export function GoogleAdsChart({
   maxDate,
   unit,
 }: GoogleAdsChartProps) {
+  'use no memo';
   const t = useTranslations('ads');
   const { theme } = useTheme();
   const { locale, dateLocale } = useLocale();

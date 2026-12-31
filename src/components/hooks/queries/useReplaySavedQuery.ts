@@ -2,6 +2,7 @@ import { useApi } from '../useApi';
 import { useModified } from '../useModified';
 
 export function useReplaySavedQuery(websiteId: string, replayId: string) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified('replays');
 

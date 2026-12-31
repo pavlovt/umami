@@ -31,6 +31,7 @@ import { WebsiteControls } from '../../WebsiteControls';
 import { ErrorFilters, ErrorStats, useErrorFilters, useErrorQuery } from '../ErrorShared';
 
 export function ErrorIssuePage({ websiteId, issueId }: { websiteId: string; issueId: string }) {
+  'use no memo';
   const t = useTranslations('errorTracking');
   const filters = useErrorFilters();
   const issue = useErrorQuery(websiteId, `/${issueId}`, filters);

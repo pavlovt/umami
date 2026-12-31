@@ -24,6 +24,7 @@ export function useEventStatsQuery(
   { websiteId }: { websiteId: string },
   options?: UseQueryOptions<EventStatsApiResponse, Error, EventStatsData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });

@@ -35,6 +35,7 @@ export function PropertyChart({
   eventName?: string;
   seriesType?: 'property' | 'array';
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
   const { timezone } = useTimezone();
   const {

@@ -14,6 +14,7 @@ export function useWebsiteMetricsQuery(
   params: { type: string; limit?: number; search?: string },
   options?: ReactQueryOptions<WebsiteMetricsData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters();

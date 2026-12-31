@@ -30,6 +30,7 @@ export function useRevenueStatsQuery(
   },
   options?: UseQueryOptions<RevenueStatsData, Error, RevenueStatsData>,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });

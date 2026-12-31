@@ -38,6 +38,7 @@ export function useErrorQuery(
   params: object = {},
   enabled = true,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   return useQuery({
     queryKey: ['errors', websiteId, path, params],

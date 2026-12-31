@@ -2,6 +2,7 @@ import { useApi } from '../useApi';
 import { useModified } from '../useModified';
 
 export function usePixelQuery(pixelId?: string) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`pixel:${pixelId}`);
 

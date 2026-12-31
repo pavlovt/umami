@@ -19,6 +19,7 @@ import { SessionDataPivotTable } from '../session-data/SessionDataPivotTable';
 import { SessionPropertyChart } from '../session-data/SessionPropertyChart';
 
 export function SessionProperties({ websiteId }: { websiteId: string }) {
+  'use no memo';
   const [propertyName, setPropertyName] = useState('');
   const [propertyFilters, setPropertyFilters] = useState<PropertyFilter[]>([]);
   const { t, labels } = useMessages();

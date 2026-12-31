@@ -9,6 +9,7 @@ export function useWebsiteCohortsQuery(
   params?: Record<string, string>,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`cohorts`);
   const filters = useFilterParameters();

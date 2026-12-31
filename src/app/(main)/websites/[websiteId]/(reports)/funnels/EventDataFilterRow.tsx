@@ -36,6 +36,7 @@ function PropertySelect({
   onChange?: (value: string) => void;
   onPropertyChange?: (value: string) => void;
 }) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { t, messages } = useMessages();
   const [search, setSearch] = useState(value ?? '');
@@ -98,6 +99,7 @@ function ValueSelect({
   value?: string;
   onChange?: (value: string) => void;
 }) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { t, messages } = useMessages();
   const { startAt, endAt } = getEventDataDateRange();

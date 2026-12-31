@@ -3,6 +3,7 @@ import { useLocale } from '@/components/hooks';
 import { formatDate } from '@/lib/date';
 
 export function MonthSelect({ date = new Date(), onChange }) {
+  'use no memo';
   const { locale } = useLocale();
   const month = date.getMonth();
   const year = date.getFullYear();

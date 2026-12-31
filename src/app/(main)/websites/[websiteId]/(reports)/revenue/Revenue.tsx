@@ -42,6 +42,7 @@ export interface RevenueProps {
 }
 
 export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
+  'use no memo';
   const [sourceTab, setSourceTab] = useState<SourceTab>('referrer');
   const [locationTab, setLocationTab] = useState<LocationTab>('country');
   const [currency, setCurrency] = useState(

@@ -7,6 +7,7 @@ import { getCompareDate, getOffsetDateRange, parseDateRange } from '@/lib/date';
 import { getItem } from '@/lib/storage';
 
 export function useDateRange(options: { ignoreOffset?: boolean; timezone?: string } = {}) {
+  'use no memo';
   const {
     query: { date = '', unit = '', offset = 0, compare = 'prev' },
   } = useNavigation();

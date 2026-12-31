@@ -112,6 +112,7 @@ export function PropertyDateChart({
   propertyFilters?: PropertyFilter[];
   eventName?: string;
 }) {
+  'use no memo';
   const { theme } = useTheme();
   const { t, labels } = useMessages();
   const { locale, dateLocale } = useLocale();

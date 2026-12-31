@@ -13,6 +13,7 @@ export function usePropertyDateSeriesQuery(
   eventName?: string,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { startAt, endAt, timezone } = useDateParameters();
   const params = useFilterParameters({ includePagination: false });

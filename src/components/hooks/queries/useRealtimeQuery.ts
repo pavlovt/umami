@@ -3,6 +3,7 @@ import type { RealtimeData } from '@/lib/types';
 import { useApi } from '../useApi';
 
 export function useRealtimeQuery(websiteId: string) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { data, isLoading, error } = useQuery<RealtimeData>({
     queryKey: ['realtime', { websiteId }],

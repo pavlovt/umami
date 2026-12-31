@@ -8,6 +8,7 @@ export function useWebsiteCohortQuery(
   cohortId: string,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`cohorts`);
 

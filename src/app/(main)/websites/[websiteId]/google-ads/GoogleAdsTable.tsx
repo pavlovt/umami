@@ -157,6 +157,7 @@ export function GoogleAdsTable({
   onClearFilter,
   onDrill,
 }: GoogleAdsTableProps) {
+  'use no memo';
   const t = useTranslations('ads');
   const { t: tm, labels } = useMessages();
   const { locale } = useLocale();

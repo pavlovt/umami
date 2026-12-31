@@ -66,6 +66,7 @@ function BarChartComponent({
   onBarClick,
   ...props
 }: BarChartProps) {
+  'use no memo';
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const { theme } = useTheme();
   const { locale } = useLocale();

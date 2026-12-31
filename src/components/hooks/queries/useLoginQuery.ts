@@ -4,6 +4,7 @@ import { useApi } from '../useApi';
 const selector = (state: { user: any }) => state.user;
 
 export function useLoginQuery() {
+  'use no memo';
   const { post, useQuery } = useApi();
   const user = useApp(selector);
 

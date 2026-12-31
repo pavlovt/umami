@@ -560,6 +560,7 @@ function ScreenWidthSelect({
   value: number | null;
   onChange: (value: number) => void;
 }) {
+  'use no memo';
   const bucketsByWidth = useMemo(
     () => new Map(buckets.map(bucket => [bucket.width, bucket])),
     [buckets],
@@ -644,6 +645,7 @@ function ClickHeatmapView({
   snapshot: HeatmapSnapshot | null;
   isLoading: boolean;
 }) {
+  'use no memo';
   const { isPhone } = useMobile();
   const [snapshotReady, setSnapshotReady] = useState(false);
   const screenWidthBuckets = useMemo(() => getScreenWidthBuckets(points), [points]);
@@ -814,6 +816,7 @@ function ScrollHeatmapView({
   snapshot: HeatmapSnapshot | null;
   isLoading: boolean;
 }) {
+  'use no memo';
   const { isPhone } = useMobile();
   const [snapshotReady, setSnapshotReady] = useState(false);
   const handleSnapshotReady = useCallback(() => setSnapshotReady(true), []);

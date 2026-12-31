@@ -8,6 +8,7 @@ export function useWebsiteAnnotationsQuery(
   params?: Record<string, string | number>,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`annotations`);
 

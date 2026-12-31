@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useCallback, useEffect } from 'react';
 
 export function useEscapeKey(handler: (event: KeyboardEvent) => void) {
+  'use no memo';
   const escFunction = useCallback((event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       handler(event);

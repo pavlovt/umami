@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { withReRunes } from '@re-runes/react/next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import pkg from './package.json' with { type: 'json' };
 import { getContentSecurityPolicy } from './src/lib/csp';
@@ -206,8 +207,12 @@ if (isProd && cloudMode) {
 }
 
 /** @type {import('next').NextConfig} */
-export default withNextIntl({
+const nextConfig = withNextIntl({
   reactStrictMode: false,
+  // The hardest setting: a component that React Compiler cannot take fails the build.
+  reactCompiler: {
+    panicThreshold: 'all_errors',
+  },
   devIndicators: {
     position: 'bottom-right',
   },
@@ -259,3 +264,6 @@ export default withNextIntl({
     return [...redirects];
   },
 });
+
+// Outermost, as its guide has it: it adds the Turbopack rules for rune files and components.
+export default withReRunes(nextConfig);

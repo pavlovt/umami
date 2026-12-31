@@ -47,6 +47,7 @@ export function DashboardProvider({
   editing?: boolean;
   children: ReactNode;
 }) {
+  'use no memo';
   const { data, isFetching, isLoading } = useDashboardQuery();
   const { post, useMutation } = useApi();
   const { touch } = useModified();

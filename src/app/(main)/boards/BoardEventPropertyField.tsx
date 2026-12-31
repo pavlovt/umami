@@ -27,6 +27,7 @@ export function BoardEventPropertyField({
   values: Record<string, any>;
   onChange: (patch: Record<string, any>) => void;
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
   const [search, setSearch] = useState('');
   const { eventName, propertyName } = values;

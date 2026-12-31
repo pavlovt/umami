@@ -9,6 +9,7 @@ export function useWebsiteSegmentsQuery(
   params?: Record<string, string>,
   options?: ReactQueryOptions,
 ) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { modified } = useModified(`segments`);
   const filters = useFilterParameters();

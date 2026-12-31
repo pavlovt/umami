@@ -16,6 +16,7 @@ export function useWebsiteValuesQuery({
   endDate: Date;
   search?: string;
 }) {
+  'use no memo';
   const { get, useQuery } = useApi();
   const { locale } = useLocale();
   const { countryNames } = useCountryNames(locale);

@@ -34,6 +34,7 @@ function bucket(rows: DailyRow[], unit: string, metric: 'clicks' | 'impressions'
 }
 
 export function SearchConsoleChart({ rows, minDate, maxDate, unit }: SearchConsoleChartProps) {
+  'use no memo';
   const t = useTranslations('searchConsole');
   const { theme } = useTheme();
   const { locale, dateLocale } = useLocale();

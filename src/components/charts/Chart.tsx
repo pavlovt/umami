@@ -60,6 +60,7 @@ export function Chart({
   onAnnotationMoreClick,
   ...props
 }: ChartProps) {
+  'use no memo';
   const canvas = useRef(null);
   const chart = useRef(null);
   const [legendItems, setLegendItems] = useState([]);

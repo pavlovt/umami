@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { buildPath } from '@/lib/url';
 
 export function useNavigation() {
+  'use no memo';
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

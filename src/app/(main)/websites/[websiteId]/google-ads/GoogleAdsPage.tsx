@@ -94,6 +94,7 @@ function UpgradePlaceholder() {
 }
 
 function GoogleAdsReport({ websiteId }: { websiteId: string }) {
+  'use no memo';
   const t = useTranslations('ads');
   const queryClient = useQueryClient();
   const {
