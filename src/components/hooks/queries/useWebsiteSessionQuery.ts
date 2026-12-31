@@ -1,14 +1,7 @@
-import { useApi } from '../useApi';
+import { useResource } from '../useResource';
 
 export function useWebsiteSessionQuery(websiteId: string, sessionId: string | undefined) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-
-  return useQuery({
-    queryKey: ['session', { websiteId, sessionId }],
-    queryFn: () => {
-      return get(`/websites/${websiteId}/sessions/${sessionId}`);
-    },
+  return useResource(`/websites/${websiteId}/sessions/${sessionId}`, null, {
     enabled: Boolean(websiteId && sessionId),
   });
 }

@@ -1,7 +1,8 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
 import { ConfirmationForm } from '@/components/common/ConfirmationForm';
-import { useDeleteQuery, useMessages } from '@/components/hooks';
+import { useMessages } from '@/components/hooks';
+import { useDeleteAction } from '@/components/hooks/queries/useDeleteAction';
 import { Trash } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
 import { api } from '@/lib/api.rune';
@@ -27,7 +28,7 @@ export function SessionDeleteButton({
 }) {
   const queryClient = useQueryClient();
   const { t, labels, messages, getErrorMessage } = useMessages();
-  const { mutateAsync, isPending, error, touch } = useDeleteQuery(
+  const { mutateAsync, isPending, error, touch } = useDeleteAction(
     `/websites/${websiteId}/sessions/${sessionId}`,
   );
 

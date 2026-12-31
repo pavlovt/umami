@@ -1,4 +1,4 @@
-import { useApi } from '../useApi';
+import { useResource } from '../useResource';
 
 export function useSessionActivityQuery(
   websiteId: string,
@@ -7,18 +7,13 @@ export function useSessionActivityQuery(
   endDate: Date,
   distinctId?: string,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
-
-  return useQuery({
-    queryKey: ['session:activity', { websiteId, sessionId, startDate, endDate, distinctId }],
-    queryFn: () => {
-      return get(`/websites/${websiteId}/sessions/${sessionId}/activity`, {
-        startAt: +new Date(startDate),
-        endAt: +new Date(endDate),
-        ...(distinctId && { distinctId }),
-      });
+  return useResource(
+    `/websites/${websiteId}/sessions/${sessionId}/activity`,
+    {
+      startAt: +new Date(startDate),
+      endAt: +new Date(endDate),
+      ...(distinctId && { distinctId }),
     },
-    enabled: Boolean(websiteId && sessionId && startDate && endDate),
-  });
+    { enabled: Boolean(websiteId && sessionId && startDate && endDate) },
+  );
 }
