@@ -1,35 +1,55 @@
 # Umami on re-runes and torioki
 
-## Status (2026-12-31)
+## Status (2026-12-31): the port is finished
 
-**Done:** G1 to G4 (`MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`, the smoke flows in `migration/smoke/`)
-U1, the way in, U2, the stores, and U3, the pattern for data (all below; findings in `MIGRATION-FINDINGS.md`).
+**Done**
+- Baseline, inventory and smoke flows of the old app (G1 to G4: `MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`,
+  `migration/smoke/`).
+- The port: the way in (U1), the stores (U2), the pattern for data (U3), every query and write (U4), the components
+  package (U5) and the measurements (U6, at the end of `MIGRATION-BASELINE.md`). TanStack Query, `useApi`, zustand
+  and immer are out of `package.json`.
+- Attack runs B1 to B6 (`migration/attacks/`): the port regressions they found are fixed.
+- The caching of the old and the new app compared, and its differences fixed but for one (`migration/caching/REPORT.md`).
 
-**U4, batch 1 done:** boards, dashboard, links, pixels and their shares (hooks, writes, components). `BoardProvider` and
-`DashboardProvider` keep `'use no memo'`: compiled, their `useCallback`s fail the build (`CannotPreserveMemoization`).
+**Not done**
+- The branch needs the local builds of re-runes and torioki in `C:\work\builds` (`overrides` of `pnpm-workspace.yaml`;
+  `MIGRATION-FINDINGS.md`, "Versions"): it does not install on a machine without them.
+- A request is aborted when its page is left, where the old app let it finish (U-32; R7 and R8 are `test.fails`).
+- The other expected failures: U-5 (every reader of `useModified` renders for any `touch`), U-7, and R19 and R20,
+  where the port asks in another way than the old app, and better (caching report).
+- Bugs that master has too are not fixed: B4-1, B4-2, B1-2 and those of B2 and B6 (end of `MIGRATION-FINDINGS.md`).
+- A production stack points at wrong lines in compiled components (B5-F1).
+- `touch` and `useModified` are still there.
+- Not covered: the list in `migration/caching/REPORT.md`, "Not covered" (most writes in a browser, Cloud mode in a
+  browser, firefox and webkit).
 
-**U4, batch 2 done:** teams, team members, users, API keys, account and password, login, two-factor writes, the share
-token and the website shares (hooks, writes, components). See "U4, batch 2" below.
+**How to run:** "Running it" below. Branch `re-runes`; `master` stays equal to upstream. The repository is at
+`C:\work\umami`. The database is in memory: after `docker compose stop` run migrate and `seed.mjs` again.
 
-**U4, batches 3 and 4 done:** the report data of a website; events, sessions, replays and errors. See below.
+## Replacements in numbers
 
-**U5 done:** the components package. `tsup.config.js` compiles the rune files (without the plugin the first render throws "$state ran without being
-compiled"), puts `'use client'` on the bundle, and builds the declarations again (they failed on TypeScript 6, by tsup's own `baseUrl`, not by the
-port). Run `tsup` itself: `build:components` first changes the version from what npm has. Checked: a consumer in jsdom read and wrote a store and
-loaded a resource from the built `index.js`. U-24 and U-25.
+Counted over `src/` without tests and `src/test`, `71b7be542` against `b5bf5dc85`. A number is call sites.
 
-**Attack runs B3 (network) and B4 (session) done:** `migration/attacks/`. The regressions of B3 are fixed (`useResource.ts`, `useWrite.ts`, `src/lib/online.ts`;
-U-12, U-15, U-26 to U-28). Two bugs that master has too are listed at the end of `MIGRATION-FINDINGS.md`, not fixed.
+| Before | Now |
+| :--- | :--- |
+| 8 zustand stores (6 in `src/store`, 2 in hooks) | 8 rune files in `src/store`: `app`, `cache`, `dashboard`, `global`, `modified`, `replays`, `version`, `websites` |
+| `useQuery` of TanStack: 64, in 63 files | none. `useResource` of the app: 68, in 66 files (on `useQuery` of `torioki/react`); `useLoginQuery` is a torioki `resource` |
+| `usePagedQuery`: 21 | `usePagedResource`: 21 |
+| `useAnalyticsQuery`: 17 | 15, itself on `useResource`; the two performance queries call `useResource` |
+| `useMutation`: 6 (3 in components, 3 in base hooks) | none. The boards and the dashboard use `useUpdateAction`, `ErrorIssuePage` an `action`, the 3 base hooks are `useUpdateAction`, `useDeleteAction` and `useWrite` for the two-factor code |
+| `useUpdateQuery`: 33 | `useUpdateAction`: 39 (also the 6 files that sent a bare `post` or had their own `useMutation`) |
+| `useDeleteQuery`: 18 | `useDeleteAction`: 18 |
+| `useInfiniteQuery`: 0 | 0 |
+| `'use no memo'`: none | 50 directives in 48 files |
+| `src/`: 117,966 lines in 1269 files | 118,104 lines in 1276 files (243 files changed, 2534 lines added, 2396 removed) |
 
-**Next step:** U4: the other hooks, by "U3: the pattern". U-11 is carried by one helper (`useResource.ts`), so changing that choice later touches the helper only.
-One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
-and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
+**Dependencies of `package.json`.** Removed: `@tanstack/react-query`, `immer`, `zustand`. Added: `@re-runes/core`,
+`@re-runes/react`, `torioki`, and `eslint` with `@typescript-eslint/parser` for `lint:runes`. `package.components.json`
+got peer dependencies on `react`, `torioki` and the two re-runes packages. `@umami/react-zen` still brings `zustand`, and
+the lock file still names `@tanstack/react-query`, as an optional peer of `@re-runes/react`.
 
-**Packages:** since 2026-12-31 the branch runs on local builds of re-runes and torioki in `C:\work\builds`, by `overrides` in
-`pnpm-workspace.yaml` (`MIGRATION-FINDINGS.md`, "Versions"). `keyed` was tried in `useResource` and not kept (U-11, U-21 to U-23).
-
-Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
-`MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
+`'use no memo'` is where React Compiler refuses the function or gives a wrong one (U-34). Find the files with
+`git grep -l "^ *'use no memo'" -- src`.
 
 ## Running it
 
@@ -52,6 +72,10 @@ node node_modules/prisma/build/index.js migrate deploy
 node node_modules/next/dist/bin/next dev --turbo -p 3100
 node migration/seed.mjs
 ```
+
+To measure, build and serve production beside the dev server (in a clone, so that `next build` does not write the
+`.next` of the dev server): `next build --turbo`, `next start -p 3131`, then
+`BASE_URL=http://localhost:3131 node migration/measure.mjs`.
 
 The database is kept in memory, so migrate and seed again after a restart. `seed.mjs` sets the local test
 users (`admin`, `second`) and creates two sites with 30 days of data, a team, a board, a goal and a link.

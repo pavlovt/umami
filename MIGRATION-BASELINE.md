@@ -26,15 +26,19 @@ The last five rows are from `migration/measure.mjs` and the smoke config, with t
 
 ## After the port (U6)
 
+Measured again at `b5bf5dc85`, in a clone, the production build on port 3131.
+
 | Check | Before | After |
 | :--- | :--- | :--- |
-| Tests (`vitest run`) | 1559 pass | 1602 pass, 2 expected failures (U-5, U-7) |
+| Tests (`vitest run`) | 196 files, 1559 pass, 91 s | 206 files, 1749 pass, 6 expected failures, 197 s |
 | Type check, build | pass | pass |
-| Lint (`biome lint .`) | 9 errors, 14 warnings, 8 infos | the same |
-| All client JS | 5110 KB, 1553 KB gzip | 5962 KB, 1917 KB gzip |
-| JS of a website's overview | 3290 KB, 977 KB transferred | 3537 KB, 1073 KB transferred |
-| Time to a filled overview, median | 813 ms | 806 ms |
-| Heap before and after 200 navigations | 24.5, 30.5 MB | 27.6, 31.5 MB |
+| Lint (`biome lint`, without `migration/`) | 9 errors, 14 warnings, 8 infos | the same |
+| Lint (`biome lint .`) | the same | 21 errors, 34 warnings, 10 infos: the more are in the scripts of `migration/` |
+| Lint of the rune rules (`eslint src`) | not there | clean |
+| All client JS | 100 files, 5110 KB, 1553 KB gzip | 111 files, 5975 KB, 1922 KB gzip |
+| JS of a website's overview | 17 files, 3290 KB, 977 KB transferred | 20 files, 3550 KB, 1077 KB transferred |
+| Time to a filled overview, median of 5 | 813 ms (732 to 1113) | 818 ms (775 to 955) |
+| Heap before and after 200 navigations | 24.5, 30.5 MB | 25.7, 32.1 MB |
+| `src/` without tests and `src/test` | 117,966 lines, 1269 files | 118,104 lines, 1276 files |
 
-`src/` without tests: 238 files changed, 1974 lines added, 2397 removed. The measurements were taken before
-404885fbf, on the local builds of the libraries.
+The smoke flows were not run again for this table.

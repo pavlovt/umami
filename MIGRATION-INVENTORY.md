@@ -2,6 +2,10 @@
 
 Scope: client code in `src/` (tests excluded). Paths are short: `c/` = `src/components/`, `(main)/` = `src/app/(main)/`, `W/` = `websites/[websiteId]/`; mutation locations without a prefix are under `(main)/`.
 
+**This describes `master` (71b7be542), before the port.** The port is finished: on `re-runes` the stores are rune files
+and there is no TanStack Query, `useApi` or QueryClient (`MIGRATION.md`, "Replacements in numbers"). The hooks kept their
+names, and `touch` and `useModified` are still there. What is under "Found on the way" was not changed by the port.
+
 ## Counts
 
 - Zustand stores: 6 in `src/store` + 2 outside it = 8.
