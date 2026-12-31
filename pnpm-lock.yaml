@@ -5,6 +5,12 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@re-runes/core': file:C:/work/builds/re-runes-core-0.19.0.tgz
+  '@re-runes/react': file:C:/work/builds/re-runes-react-0.19.0.tgz
+  '@re-runes/transform': file:C:/work/builds/re-runes-transform-0.19.0.tgz
+  '@re-runes/vue': file:C:/work/builds/re-runes-vue-0.19.0.tgz
+  '@re-runes/angular': file:C:/work/builds/re-runes-angular-0.19.0.tgz
+  torioki: file:C:/work/builds/torioki-0.31.1.tgz
   '@babel/core@<7.29.6': 7.29.6
   brace-expansion@<1.1.21: 1.1.21
   brace-expansion@>=2.0.0 <2.1.7: 2.1.7
@@ -67,11 +73,11 @@ importers:
         specifier: ^0.5.0
         version: 0.5.0(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(typescript@6.0.3))
       '@re-runes/core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: file:C:/work/builds/re-runes-core-0.19.0.tgz
+        version: file:../builds/re-runes-core-0.19.0.tgz
       '@re-runes/react':
-        specifier: 0.19.0
-        version: 0.19.0(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: file:C:/work/builds/re-runes-react-0.19.0.tgz
+        version: file:../builds/re-runes-react-0.19.0.tgz(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
       '@svgr/cli':
         specifier: ^8.1.0
         version: 8.1.0(supports-color@10.2.2)(typescript@6.0.3)
@@ -220,8 +226,8 @@ importers:
         specifier: ^1.4.1
         version: 1.4.1
       torioki:
-        specifier: 0.31.1
-        version: 0.31.1(@re-runes/core@0.19.0)(@re-runes/react@0.19.0(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1)))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: file:C:/work/builds/torioki-0.31.1.tgz
+        version: file:../builds/torioki-0.31.1.tgz(@re-runes/core@file:../builds/re-runes-core-0.19.0.tgz)(@re-runes/react@file:../builds/re-runes-react-0.19.0.tgz(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1)))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       ua-parser-js:
         specifier: ^2.0.10
         version: 2.0.10
@@ -2056,12 +2062,14 @@ packages:
       '@types/react':
         optional: true
 
-  '@re-runes/core@0.19.0':
-    resolution: {integrity: sha512-gvo+sBffsnVGYGjALe7uuH9vpvhg8IAxI0yuYCTuMaogdposOv+zIuVkucF41js+BIkfWdsPEEx+MqNBDfZNvA==}
+  '@re-runes/core@file:../builds/re-runes-core-0.19.0.tgz':
+    resolution: {integrity: sha512-Tx0+nPwKRF6pL2SNSgUYWJ79LMaqBLPHNMuCJbRXvnp3uvRLnaZpj4wZpilLz8Uh817sBG6JXXxJZQ1+tXCs3w==, tarball: file:../builds/re-runes-core-0.19.0.tgz}
+    version: 0.19.0
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@re-runes/react@0.19.0':
-    resolution: {integrity: sha512-6iJIBcDsiAPaIN+TAQoFcSKUOFaEz+9HKiP0UzqenRvPiB1MYPlEC+RnbUBArkuwEZpcrHz47bOKPlLwlAFF7Q==}
+  '@re-runes/react@file:../builds/re-runes-react-0.19.0.tgz':
+    resolution: {integrity: sha512-p/oK9xuPG9ns4PpJdkVoAxM48g2F4F8r2w2A9bhr9iOLOd4GbttUychh3IKLkzsyEXvdReyvNxU0IVpLfNDn9A==, tarball: file:../builds/re-runes-react-0.19.0.tgz}
+    version: 0.19.0
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@tanstack/react-query': ^5.8.2
@@ -4744,6 +4752,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -4928,6 +4937,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -5766,16 +5776,17 @@ packages:
     resolution: {integrity: sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw==}
     hasBin: true
 
-  torioki@0.31.1:
-    resolution: {integrity: sha512-f1x3vC+vVWRsG1TH+tjbhTGmfsjMkOhQ40R5yoX6itGRSTrfAGXe//Lj4Y20kXvAoG6I5yx3mCxWYG89I2qD8A==}
+  torioki@file:../builds/torioki-0.31.1.tgz:
+    resolution: {integrity: sha512-c0sTWI1FzlBDll1fdvgUzmlYm2D9x154xREo/93+zBT+/fpz+fFbgP9l1vZuYjiZCULp+41yFaTPlpyEg/fyAw==, tarball: file:../builds/torioki-0.31.1.tgz}
+    version: 0.31.1
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
       '@angular/core': '>=22'
-      '@re-runes/angular': '>=0.17.0'
-      '@re-runes/core': '>=0.17.0'
-      '@re-runes/react': '>=0.17.0'
-      '@re-runes/vue': '>=0.17.0'
+      '@re-runes/angular': '>=0.20.0'
+      '@re-runes/core': '>=0.20.0'
+      '@re-runes/react': '>=0.20.0'
+      '@re-runes/vue': '>=0.20.0'
       next: '>=16'
       nuxt: '>=4'
       react: '>=18'
@@ -7807,16 +7818,16 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@re-runes/core@0.19.0': {}
+  '@re-runes/core@file:../builds/re-runes-core-0.19.0.tgz': {}
 
-  '@re-runes/react@0.19.0(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))':
+  '@re-runes/react@file:../builds/re-runes-react-0.19.0.tgz(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/code-frame': 7.29.20
       '@babel/generator': 7.29.21
       '@babel/parser': 7.29.21
       '@babel/traverse': 7.29.20(supports-color@10.2.2)
       '@babel/types': 7.29.20
-      '@re-runes/core': 0.19.0
+      '@re-runes/core': file:../builds/re-runes-core-0.19.0.tgz
       react: 19.3.1
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.5)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
     optionalDependencies:
@@ -11602,10 +11613,10 @@ snapshots:
     dependencies:
       commander: 2.20.3
 
-  torioki@0.31.1(@re-runes/core@0.19.0)(@re-runes/react@0.19.0(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1)))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  torioki@file:../builds/torioki-0.31.1.tgz(@re-runes/core@file:../builds/re-runes-core-0.19.0.tgz)(@re-runes/react@file:../builds/re-runes-react-0.19.0.tgz(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1)))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     optionalDependencies:
-      '@re-runes/core': 0.19.0
-      '@re-runes/react': 0.19.0(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
+      '@re-runes/core': file:../builds/re-runes-core-0.19.0.tgz
+      '@re-runes/react': file:../builds/re-runes-react-0.19.0.tgz(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.68.5)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
       next: 16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@19.1.0-rc.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 

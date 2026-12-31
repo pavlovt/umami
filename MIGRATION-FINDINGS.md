@@ -1,6 +1,7 @@
 # Findings: Umami on re-runes and torioki
 
-Against `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1, from npm. Three kinds: **bug** (the
+U-1 to U-20 were found with `@re-runes/core` and `@re-runes/react` 0.19.0 and `torioki` 0.31.1 from npm; U-21 to U-23, and the
+`keyed` part of U-11, with the local builds of the same version numbers (see "Versions"). Three kinds: **bug** (the
 library does the wrong thing), **cannot replace** (the app needs what the library does not have), **rough** (it
 works, but the code got worse, or the docs led the wrong way).
 
@@ -16,7 +17,7 @@ works, but the code got worse, or the docs led the wrong way).
 | U-8 | cannot replace | re-runes | no (the app store does not use `persisted`) | `persisted` always follows what another tab stores; it also writes late, and not at all for an equal value |
 | U-9 | rough | re-runes | no | Shared state cannot be written while rendering, so a hook that stores its first value in render has no direct port |
 | U-10 | rough | re-runes | no | Nothing takes a change back: where `produce` of immer changed all or nothing, a change that throws halfway stays half made |
-| U-11 | cannot replace | re-runes, torioki | no (one helper works around it) | A resource of a component cannot follow a prop or a value of a hook: a `$derived` of a prop in its source keeps the first value, silently |
+| U-11 | cannot replace | re-runes, torioki | no (one helper works around it) | A resource of a component cannot follow a prop or a value of a hook: a `$derived` of a prop in its source keeps the first value, silently. `keyed` of the local build solves the core of it, but the helper stays as it is |
 | U-12 | bug | torioki, re-runes | no | A bound `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh by the `staleTime` of the call |
 | U-13 | rough | torioki | no | `run` of an action never rejects, and gives `undefined` for a failure |
 | U-14 | rough | torioki | no (a DELETE drops nothing) | A page that deletes what it shows asks for it again; a resource has no `stop()` |
@@ -24,6 +25,19 @@ works, but the code got worse, or the docs led the wrong way).
 | U-18 | rough | torioki | no (those hooks are a `query`) | A `resource` does not say whether what it shows is old, and `stale` of a `query` is more than `isPlaceholderData` was |
 | U-19 | cannot replace | torioki | no (a listener of the hook) | `refetchOnFocus` asks only for a stale answer: no `refetchOnWindowFocus: 'always'` |
 | U-20 | rough | torioki, re-runes | no | One `resource` or `query` is one call: a query that made several GETs becomes one per address |
+
+| U-21 | bug | re-runes (local build) | no (not used) | `keyed`: a family that is not itself an exported constant (in an object, or given by a function) never loads in a component |
+| U-22 | bug | torioki or re-runes (local build) | yes: `keyed` is not used in the helper | An answer that was dropped while nobody read it is given by the first render as settled: `loading` is `false`, then `true` |
+| U-23 | rough | torioki, re-runes (local build) | no (not used) | A shared or `keyed` resource does not see `vary`: the answer for one header value is shown under another |
+
+## Versions
+
+The branch ends on the local builds in `C:\work\builds` (2026-12-31): `@re-runes/core`, `react`, `transform`, `vue`, `angular` 0.19.0 and
+`torioki` 0.31.1, by `overrides` in `pnpm-workspace.yaml`. The version numbers are the ones of npm, the contents are not. The lock file
+names the tarballs, so an install works only on a machine that has them; to go back to npm, take the six lines out and install.
+Nothing in the install asks for `transform`, `vue` or `angular`, so those three overrides have no effect. The app passes on it as on npm: type check,
+`lint:runes`, 200 test files (1601 pass, 2 expected failures), `next build --turbo`, 18 smoke flows on the dev server and on the
+production build. The expected failures of U-5 and U-7 still fail; whether U-6 is over was not tried.
 
 No finding about re-runes in U1 (U-5 to U-10 are of U2): `withReRunes`, the ESLint plugin and the Vite plugin for Vitest worked as their
 pages say.
@@ -229,6 +243,21 @@ pages say.
   that render was not measured. What would make it plain: a hook of the binding that takes the call as a value of the
   render, as `useQuery(api, source, options)` of `torioki/react` does (it was not used: the step asks for the bound `resource`),
   or deps for `useFactory`.
+- **`keyed` (local build), tried and not kept.** A trial of the helper asked `resourceOf.of({ url, share, staleTime, tags, refetchOnFocus })`
+  in the render, with `resourceOf = keyed(key => resource(() => call(key), { staleTime, refetchOnFocus }))` in a rune file. It was run
+  beside the helper of now, and it passed all tests of `useResource.test.tsx`, with the same number of requests in them.
+  - **Solved:** the resource follows the props in the same render. No `$state`, no `$effect.pre`, no render "behind". A fresh answer is there
+    in the first render, for a new address and for a component that comes later (the helper of now gives one or two renders of loading).
+    "Is this the answer before" is known without a `query` (U-18). The option `staleTime` is needed on the resource too; without it a
+    fresh answer has `loading` for a render.
+  - **Not solved, so the helper would do it by hand:** `keepPrevious` does nothing across keys (documented), so the last answer is kept in
+    `useState`. `enabled` is of a component and the resource is of all its readers, so a component that is not enabled must not read, and
+    needs the kept answer and the kept error. Each client (`resource`, `cloudResource`) needs an exported family of its own (U-21).
+  - **Why it was not kept:** what a write made old while no component showed it is shown again as a settled answer until the new one
+    comes (U-22): after a delete or an edit, the list that is opened next would show the old row, where the helper shows loading. And the share
+    token has to be in the key (U-23), which makes a component that is mounted when the token arrives ask again: 2 requests instead of 1 for
+    a component that does what `useShareTokenQuery` does. Both change what the hooks do now. With U-22 and U-23 solved, `keyed` would be the
+    better way.
 
 ## U-12: no `refetchInterval` for a resource, and `refetch()` asks for nothing while the answer is fresh (bug)
 
@@ -333,3 +362,38 @@ pages say.
   be safely reordered". The dev server answered 500 on every page while type check and tests passed. Written as `??` after.
 - **U-12** holds for `refetch()`; `query` has the `refetchInterval` that `resource` lacks.
 - **U-14:** `query` has the `stop()` that the finding asks for; the app's hooks are resources, which have none.
+
+## U-21: a family of `keyed` that is not itself an exported constant never loads (bug)
+
+- **Library:** re-runes, local build. **App file:** none; seen in the trial of U-11, which had one family for each client in a `Map`.
+- **What happened:** the component shows `loading` for ever: no request, no error and no warning. A plain `resource` in the same places loads.
+  At the top level of a file that is no rune file `keyed` throws a clear error; a family made inside a function gets past it.
+- **Smallest input:** in a rune file `export const families = { user: keyed((id: string) => resource(async () => ({ id }))) }`; in a component
+  `const r = families.user.of(id); return <b>{r.current ? 'data' : r.loading ? 'loading' : 'none'}</b>`. The same for
+  `export const familyOf = () => userOf` with `familyOf().of(id)`. `export const userOf = keyed(...)` with `userOf.of(id)` loads.
+- **Test:** none kept. Measured in Vitest with the Vite plugin; not tried with `withReRunes` of Next.
+
+## U-22: an answer dropped while nobody read it is first given as settled (bug)
+
+- **Library:** the bound `resource` of torioki on re-runes, local build. Not of `keyed`: a single shared resource does the same. Not tried with npm's.
+- **What happened:** `loading` "is what the first reader will see" (`resource.md`). The resource hears of a drop only when it is read again, so the
+  first render has the old answer with `loading: false`; the next has `loading: true`, then comes the new answer. A component cannot tell
+  that answer from a fresh one. Without the option `staleTime` `loading` is `true` at once, but then also for a fresh answer.
+- **Smallest input:** `export const thing = resource(() => ({ url: '/thing', cache: { staleTime: 60_000 } }), { staleTime: 60_000 })`; show it,
+  unmount it, `await api.invalidate('/thing')`, show it again: the renders are `#1`, `#1 loading`, `#2`.
+- **Test:** none kept.
+
+## U-23: a shared resource does not see `vary` (rough)
+
+- **Library:** torioki with re-runes, local build. **App file:** `src/lib/api.rune.ts` (`vary: [SHARE_TOKEN_HEADER]`).
+- **What happened:** torioki keeps an answer for each value of a header in `vary`; the resource above it keeps its answers by the call only. A
+  `keyed` resource read with one share token, and read again with another, shows the first answer and asks for nothing. The helper of now makes a
+  resource for each component, so a new component asks torioki and gets the right one.
+- **Smallest input:** a client with `cache: { vary: ['x-share'] }`; a `keyed` resource with `staleTime` read with `x-share: one`, unmounted, and read
+  with `x-share: two`: 1 request, the answer of `one`.
+- **Test:** none kept. What would make it plain: the binding compares the values of `vary` too, or the docs say that they belong in the key.
+
+## `pages()` of the local build
+
+No use in this app: no hook asks for more of a list (no `useInfiniteQuery`, `fetchNextPage` or "load more" in `src`); every list has numbered pages in the
+URL, where one page takes the place of another. Nothing was added.

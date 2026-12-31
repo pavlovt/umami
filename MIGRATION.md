@@ -19,6 +19,9 @@ token and the website shares (hooks, writes, components). See "U4, batch 2" belo
 One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
 and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
 
+**Packages:** since 2026-12-31 the branch runs on local builds of re-runes and torioki in `C:\work\builds`, by `overrides` in
+`pnpm-workspace.yaml` (`MIGRATION-FINDINGS.md`, "Versions"). `keyed` was tried in `useResource` and not kept (U-11, U-21 to U-23).
+
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
 `MIGRATION-BASELINE.md`, what there was to move in `MIGRATION-INVENTORY.md`.
 
