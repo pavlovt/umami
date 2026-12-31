@@ -1,6 +1,6 @@
 # Caching: the old app and the new one
 
-Old: master `71b7be542` (TanStack Query). New: the port (torioki with re-runes), `src` as of `96d6c582c`: after the fixes
+Old: master `71b7be542` (TanStack Query). New: the port (torioki with re-runes), `src` as of `5eb63062d`: after the fixes
 for the differences that the first version of this report listed (16 tests, 6 browser steps with loaders).
 
 - **Tests**: `src/components/hooks/caching.{reads,refresh,writes}.test.tsx`, 131 of them, with a `fetch` that counts and a
@@ -8,8 +8,9 @@ for the differences that the first version of this report listed (16 tests, 6 br
   **Old: 131 pass. New: 127 pass, 4 are `test.fails`**: R7 and R8 (a request is aborted), R19 and R20 (the port asks less, or
   is right where master was not).
 - **Browser**: `OLD=... NEW=... node migration/caching/compare.mjs`, 26 steps on production builds of both, one database, 300 ms for
-  each answer of the API. Run twice. 22 steps send the same requests. The text at the end of every step is the same (that of
-  realtime, step 10, is not compared); in the first run step 14 had "Visitors 533" against 534, and 534 in the step after it.
+  each answer of the API. Run three times, the last on `5eb63062d`. 22 steps send the same requests. The text at the end of every
+  step is the same (that of realtime, step 10, is not compared); in the first run step 14 had "Visitors 533" against 534, and
+  534 in the step after it.
 - **Writes**: `node migration/caching/writes.mjs` compares the refresh keys in the source, file by file.
 
 ## Result
@@ -19,19 +20,18 @@ and sent again on the way back (steps 5 and 16). What it **shows meanwhile** is 
 also when it is old and asked for again, and a fresh answer shows no loader. The other two steps that differ are the
 `/auth/verify` that only master sends after a sign-in.
 
-| Browser step                                    | Requests old / new            | Loaders on the screen at once, old / new | For how long, old / new, run 2 (run 1) |
-| :---------------------------------------------- | :---------------------------- | :--------------------------------------- | :------------------------------------- |
-| Overview again within 60 s                      | 0 / 0                         | 0 / 0                                    | 0 / 0                                  |
-| Back of the browser to the overview             | 0 / 0                         | 0 / 0                                    | 0 / 0                                  |
-| Realtime to the overview                        | 1 / 1                         | 0 / 0                                    | 0 / 0                                  |
-| List of websites within 60 s                    | 0 / 0                         | 0 / 0                                    | 0 / 0                                  |
-| Overview after 61 s                             | 13 / 13                       | 6 / 6                                    | 943 / 1180 ms (473 / 679)              |
-| No connection for 1 s, answers 2 minutes old    | 13 / 13                       | 6 / 6                                    | 938 / 1246 ms (615 / 1022)             |
-| Sessions, overview, sessions before the answers | 12 / 15, 12 of the 15 aborted | 6 / 6                                    | 1587 / 2455 ms (1561 / 2482)           |
+| Browser step                                    | Requests old / new            | Loaders on the screen at once, old / new | For how long, old / new |
+| :---------------------------------------------- | :---------------------------- | :--------------------------------------- | :---------------------- |
+| Overview again within 60 s                      | 0 / 0                         | 0 / 0                                    | 0 / 0                   |
+| Back of the browser to the overview             | 0 / 0                         | 0 / 0                                    | 0 / 0                   |
+| Realtime to the overview                        | 1 / 1                         | 0 / 0                                    | 0 / 0                   |
+| List of websites within 60 s                    | 0 / 0                         | 0 / 0                                    | 0 / 0                   |
+| Overview after 61 s                             | 13 / 13                       | 6 / 6                                    | 656 / 677 ms            |
+| No connection for 1 s, answers 2 minutes old    | 13 / 13                       | 6 / 6                                    | 626 / 649 ms            |
+| Sessions, overview, sessions before the answers | 12 / 15, 12 of the 15 aborted | 6 / 6                                    | 1553 / 2420 ms          |
 
-**Not explained:** in the two steps that refresh old answers the loaders of the new app stay 200 to 400 ms longer, in both runs. A
-script that only does the reconnect (63 s on the overview, 1 s without a connection, the same 300 ms) did not show it: on both
-apps the 13 requests begin within 55 ms and end within 550 ms, and the 6 loaders are gone after about 400 ms.
+The numbers are of the third run. In the first two, before `'use no memo'` (finding U-34), the loaders of the new app stayed 200 to
+400 ms longer in the two steps that refresh old answers (943 / 1180 and 938 / 1246 ms in the second run); that is gone.
 
 ## Behaviour by behaviour
 
