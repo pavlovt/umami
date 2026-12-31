@@ -13,6 +13,7 @@ import {
   Text,
   TextField,
 } from '@umami/react-zen';
+import { useState } from 'react';
 import { useConfig, useMessages, useResource, useUpdateAction } from '@/components/hooks';
 import { ThemeModeSelector } from '@/components/input/ThemeModeSelector';
 import { SHARE_NAV_ITEMS } from './constants';
@@ -56,22 +57,34 @@ export function ShareEditForm({
     parameters.theme = data.theme === 'system' ? undefined : data.theme;
 
     // A failure is in `error`, which the form shows.
-    await mutateAsync(
+    // Not in `onSuccess`: that is dropped when the dialog is closed while the write runs, and the
+    // lists of shares have to hear of it all the same, as they did before the port.
+    const saved = await mutateAsync(
       // `share?.`: React Compiler reads it in the render (finding U-16).
       isEditing
         ? { name: data.name, slug: share?.slug, parameters }
         : { name: data.name, parameters },
-      {
-        onSuccess: () => {
-          touch('shares');
-          onSave?.();
-          onClose?.();
-        },
-      },
-    ).catch(() => {});
+    ).then(
+      () => true,
+      () => false,
+    );
+
+    if (saved) {
+      touch('shares');
+      onSave?.();
+      onClose?.();
+    }
   };
 
-  if (isFetching) {
+  // The form reads its values once, from the first answer after it was opened. A later refresh, as when
+  // the connection is back, must not take the form away, with what was typed into it.
+  const [loaded, setLoaded] = useState<string | null>(null);
+
+  if (!isFetching && loaded !== shareId) {
+    setLoaded(shareId);
+  }
+
+  if (loaded !== shareId) {
     return <Loading placement="absolute" />;
   }
 

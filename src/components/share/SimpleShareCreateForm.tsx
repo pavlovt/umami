@@ -25,21 +25,23 @@ export function SimpleShareCreateForm({
 
   const handleSubmit = async (data: { name: string; allowFilter?: boolean; theme?: string }) => {
     // A failure is in `error`, which the form shows.
-    await mutateAsync(
-      {
-        name: data.name,
-        parameters: {
-          allowFilter: data.allowFilter ?? true,
-          theme: data.theme === 'system' ? undefined : data.theme,
-        },
+    // Not in `onSuccess`: that is dropped when the dialog is closed while the write runs, and the
+    // lists of shares have to hear of it all the same, as they did before the port.
+    const saved = await mutateAsync({
+      name: data.name,
+      parameters: {
+        allowFilter: data.allowFilter ?? true,
+        theme: data.theme === 'system' ? undefined : data.theme,
       },
-      {
-        onSuccess: () => {
-          touch('shares');
-          onSave?.();
-        },
-      },
-    ).catch(() => {});
+    }).then(
+      () => true,
+      () => false,
+    );
+
+    if (saved) {
+      touch('shares');
+      onSave?.();
+    }
   };
 
   return (
