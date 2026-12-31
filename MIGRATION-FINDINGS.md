@@ -521,3 +521,13 @@ No finding about re-runes or torioki.
   `useDeleteAction` now do the same.
 - **B1-2, app, the same on master:** the events table slows with the square of its rows (4,000 rows: 38 s port,
   46 s master). Only a server that returns more rows than asked gets there. Not fixed.
+
+## Found by the server and hydration attacks (B2, `migration/attacks/b2/FINDINGS.md`)
+
+No port regression and no bug of the libraries.
+
+- **App, the same on master:** a stored locale read at module load would cause a hydration error in a component
+  that printed it in the server HTML (no page does today); an invalid stored locale, or an invalid date range with
+  an invalid timezone, breaks pages.
+- **re-runes, documented:** module-level state written on the server stays for the next request, with no warning.
+  No server entry of the app imports a store.
