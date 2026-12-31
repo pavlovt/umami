@@ -21,6 +21,9 @@ works, but the code got worse, or the docs led the wrong way).
 | U-13 | rough | torioki | no | `run` of an action never rejects, and gives `undefined` for a failure |
 | U-14 | rough | torioki | no (a DELETE drops nothing) | A page that deletes what it shows asks for it again; a resource has no `stop()` |
 | U-17 | cannot replace | torioki | no (the helper remembers the error that was put away) | An `action` has no `reset()`: its error stays until the next run |
+| U-18 | rough | torioki | no (those hooks are a `query`) | A `resource` does not say whether what it shows is old, and `stale` of a `query` is more than `isPlaceholderData` was |
+| U-19 | cannot replace | torioki | no (a listener of the hook) | `refetchOnFocus` asks only for a stale answer: no `refetchOnWindowFocus: 'always'` |
+| U-20 | rough | torioki, re-runes | no | One `resource` or `query` is one call: a query that made several GETs becomes one per address |
 
 No finding about re-runes in U1 (U-5 to U-10 are of U2): `withReRunes`, the ESLint plugin and the Vite plugin for Vitest worked as their
 pages say.
@@ -291,3 +294,42 @@ pages say.
 - **Smallest input:** `action(api, ...)` whose run failed: there is no call that empties `error`.
 - **Test:** none. Checked in the browser, with the answer of the API mocked: the error goes when the code changes.
 - **Done:** `useUpdateAction` gives a `reset` that keeps the error that was put away, and gives `null` for it.
+
+## U-18: a `resource` does not say that what it shows is old (rough)
+
+- **Library:** torioki. **App files:** `useResource.ts`, `usePerformanceChartQuery.ts`, `usePerformanceMetricsQuery.ts`.
+- **What happened:** U4 batch 5. The performance page reads `isPlaceholderData`, to name the chart after the metric whose data is shown.
+  The bound `resource` has no `stale`; `query` has one, so `useResource` makes a `query` for `placeholder: true`. `stale` is true
+  for three things: the source before (`keepPrevious`), an answer older than its `staleTime`, and a dropped path. The helper counts it
+  only while a request runs. By the docs, an old answer of the new address that is shown while it is asked again would still count,
+  where `isPlaceholderData` was false; this was not reproduced. In a render before the source is updated (U-11) it counts too.
+- **Smallest input:** `resource(() => ({ url: page }), { keepPrevious: true })`: no field says that `current` is of the page before.
+- **Test:** `useResource.test.tsx`, "placeholder says that what is shown is the answer of the address before".
+
+## U-19: no refetch of a fresh answer when the tab is shown again (cannot replace)
+
+- **Library:** torioki. **App file:** `useSubscription.ts`.
+- **What happened:** U4 batch 5. The hook had `refetchOnMount: false` with `refetchOnWindowFocus: 'always'`: a cached plan is reused
+  when a page mounts, and returning to the tab asks again. torioki has one `staleTime` for both: `refetchOnFocus` asks "if stale".
+- **Smallest input:** `resource(() => ({ url: '/a', cache: { staleTime: 300_000 } }), { refetchOnFocus: true })`: a return to the tab
+  within 5 minutes sends nothing.
+- **Test:** `useResource.test.tsx`, "the subscription is asked again when the tab is shown, though the answer is fresh".
+- **Done:** `staleTime` of 5 minutes (the `gcTime` it had), and the hook listens to `visibilitychange` and calls
+  `api.invalidate({ exact })`. Two readers on a page give one request. torioki's own also asks when the network returns; this does not.
+
+## U-20: several GETs in one query (rough)
+
+- **Library:** torioki, re-runes. **App file:** `BoardComponentSelect.tsx`.
+- **What happened:** U4 batch 5. One query ran `Promise.all` over the report types of a board component. A bound `resource` takes one
+  call and no fetcher, and the number of resources of a component is fixed. The unbound `resource` with a fetcher takes several, but
+  does not hear a write ("With a fetcher of your own", `re-runes.md`), so it was not used.
+- **Smallest input:** `useQuery({ queryFn: () => Promise.all(types.map(type => get(`/${type}s`))) })`.
+- **Done:** one `useResource` for goals and one for funnels, the two types the registry has. A third type needs a third line.
+
+## Also seen in U4 batch 5
+
+- **U-6 again, and only `next` sees it.** A default in a destructuring that is an import (`{ client = resource }`,
+  `{ data = DEFAULT_SUBSCRIPTION }`) is rewritten to a call, and React Compiler refuses it: "Expression type `CallExpression` cannot
+  be safely reordered". The dev server answered 500 on every page while type check and tests passed. Written as `??` after.
+- **U-12** holds for `refetch()`; `query` has the `refetchInterval` that `resource` lacks.
+- **U-14:** `query` has the `stop()` that the finding asks for; the app's hooks are resources, which have none.

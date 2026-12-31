@@ -343,3 +343,22 @@ request for each address. `pending` lasts until the answers are back.
 
 **Checked in the browser** (dev server, a website made for the check): the pages and dialogs above, with a session
 delete, a replay save and removal and an issue status change, also one that fails.
+
+## U4 batch 5: the last (done 2026-12-31)
+
+On torioki: the two performance queries, event stats, subscription, the report options of `BoardComponentSelect`, `ExportButton`,
+`SessionDeleteButton`, and Google Ads, Search Console and ad connections, through a second client for the Cloud app
+(`src/lib/cloud.rune.ts`: no token, no headers of a share). Removed: `useApi`, `useUpdateQuery`, `useDeleteQuery`, `usePagedQuery`
+(all were exports of `components/hooks`), the `QueryClientProvider` and `@tanstack/react-query`. The lock file still names it, as an
+optional peer of `@re-runes/react`. `useResource` has two options more: `client` and `placeholder` (findings U-18 to U-20).
+
+`'use no memo'` stays in `Performance`, `GoogleAdsReport` and `BoardComponentSelect`: `next build` refuses them without it.
+
+**Left as it was:** `touch` and `useModified`. No hook on torioki reads `modified`, but `useModified` is exported and tested, so
+removing it is its own change. `useCountryNames`, `useLanguageNames` and `useLocale` still use `httpGet` for the app's own files.
+
+**Checked:** type check, tests (2 expected failures), `lint:runes`, `next build --turbo`, smoke flows (18). In a browser: performance
+(the demo data has no values), events, links, replays, the return to the tab, the report options of a board; Google Ads and Search
+Console on a Cloud build with the answers of Cloud and of the subscription mocked. `ExportButton` is shown by no page: a test only.
+`SessionDeleteButton` was not opened in the browser.
+
