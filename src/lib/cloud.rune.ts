@@ -24,6 +24,8 @@ function toCloudError(error: unknown) {
  */
 export const cloud = createClient({
   headers: () => ({ accept: 'application/json', 'content-type': 'application/json' }),
+  // No limit on the length of an answer that is kept, as for the client of the API.
+  cache: { maxBodySize: Number.MAX_SAFE_INTEGER },
   fetch: fetchOnline,
   mapError: toCloudError,
 });

@@ -251,6 +251,8 @@ pages say.
   that render was not measured. What would make it plain: a hook of the binding that takes the call as a value of the
   render, as `useQuery(api, source, options)` of `torioki/react` does (it was not used: the step asks for the bound `resource`),
   or deps for `useFactory`.
+- **Superseded by the caching fixes:** the helper is a `useQuery` of `torioki/react` now, which is what this finding asked for. The render
+  "behind" is gone; what that query leaves open is U-31, U-32 and U-33.
 - **`keyed` (local build), tried and not kept.** A trial of the helper asked `resourceOf.of({ url, share, staleTime, tags, refetchOnFocus })`
   in the render, with `resourceOf = keyed(key => resource(() => call(key), { staleTime, refetchOnFocus }))` in a rune file. It was run
   beside the helper of now, and it passed all tests of `useResource.test.tsx`, with the same number of requests in them.
@@ -363,6 +365,9 @@ pages say.
 - **Smallest input:** `resource(() => ({ url: '/a', cache: { staleTime: 300_000 } }), { refetchOnFocus: true })`: a return to the tab
   within 5 minutes sends nothing.
 - **Test:** `useResource.test.tsx`, "the subscription is asked again when the tab is shown, though the answer is fresh".
+- **Changed by the caching fixes:** the `staleTime` of 5 minutes asked again for a component that came after 5 minutes (F4b). torioki has no
+  `refetchOnMount`. `useResource` has the option now: a `staleTime` of 23 days (nothing is kept for longer than 24), and a drop when a
+  component comes to an answer that nothing has shown for 5 minutes. The focus is as below.
 - **Done:** `staleTime` of 5 minutes (the `gcTime` it had), and the hook listens to `visibilitychange` and calls
   `api.invalidate({ exact })`. Two readers on a page give one request. torioki's own also asks when the network returns; this does not.
 
@@ -476,6 +481,8 @@ URL, where one page takes the place of another. Nothing was added.
 - **Smallest input:** not reduced below ten components.
 - **Test:** none kept: "ten components with one refetchInterval ..." failed with 3 requests in place of 2 when the helper made such a `query`.
 - **Done:** not used. The helper has its own timer (U-12).
+- **Also `refetch()`:** with the helper on `useQuery`, two components of one address that each call `refetch()` when the connection is back
+  sent two requests (F5: 3 in place of 2). The helper lets the first one ask for all.
 
 ## U-29: a type that names the function it is in breaks the compiled function (bug, React Compiler)
 
@@ -498,6 +505,53 @@ URL, where one page takes the place of another. Nothing was added.
 - **Smallest input:** `createClient({ headers: () => ({ authorization: token }) })`, a `query` of `/a`, and another `token` before the second read.
 - **Test:** `migration/attacks/b4/lib-query-account.mjs`, `lib-account.mjs`.
 - **Done:** nothing in the app: it is the state of master too (B4-2 below).
+
+## U-31: `useQuery` of `torioki/react`: a render with nothing, and `loading` for a fresh answer (rough)
+
+- **Library:** torioki 0.31.1, `torioki/react`. **App file:** `src/components/hooks/useResource.ts`. Found by the caching fixes.
+- **What happened:** the helper went over to `useQuery`, as U-11 asked for: the call is a value of the render, and a known answer is in the
+  first one. Three things were left, all seen through the helper with the tests of `caching.reads.test.tsx`:
+  1. With `keepPrevious` the render that brings another address has no data: R16 gave `- 1 - 2` in place of `- 1 2`.
+  2. A component that comes to a fresh answer showed it, then nothing, then it again: R3b gave `1 - 1`. A bare
+     `useQuery(api, url, { staleTime: 60_000, tags })` in the same test gave the answer in both renders, so this one is not reduced.
+  3. `loading` is true in the first render of a fresh answer, though nothing is asked: the bare query gave `loading: true, stale: false`
+     and then `loading: false`, with no request. `isFetching` of TanStack Query was false, and the panels show a loader for it.
+- **Smallest input:** for 3, `useQuery(api, '/a', { staleTime: 60_000 })` in a component that is shown, taken away and shown again.
+- **Tests:** R3b, R6b, R16 of `caching.reads.test.tsx`.
+- **Done:** by the helper. It keeps the answer before in `useState` for `keepPrevious`, takes what is on the screen for the address from
+  `src/lib/shown.ts`, and does not count `loading` while the answer is younger than its `staleTime` and not `stale`. For that it reads
+  the clock against `storedAt`: `api.known(url, { cache: { staleTime } }).fresh` was `false` for an answer one moment old (it seems to
+  be about `hydrate()`; `api.md` names the field and does not say).
+
+## U-32: a query aborts its request when its last reader goes (cannot replace)
+
+- **Library:** torioki (`react.md`, "When it fetches": "one that runs is stopped when the component goes"). **App file:** `useResource.ts`.
+- **What happened:** the `queryFn` of master took no `signal`, so TanStack Query let a request end and kept its answer. A page that is
+  left before its answer and opened again sent nothing more; the port sends the request again (R7: 2 in place of 1, R8: 3 in place
+  of 2; `compare.mjs`, steps 5 and 16: 15 requests in place of 12, 12 of them aborted). No option turns it off.
+- **Tried, and not kept:** a call of the client beside the query, `api(url, { cache: { staleTime, tags } })`, to hold the request.
+  Started in a `useEffect` it did not join the request of the query: 2 requests for each address (117 of the 151 tests of the helper
+  failed). Started in a `useLayoutEffect`, before the query, R7 and R8 passed, and 18 tests failed, 14 of them because of it: a failure
+  was asked for twice (R9), so was a drop. Only for a first load with no error: 11 failed, 7 because of it, R9 among them.
+- **Smallest input:** `useQuery(api, '/slow')` in a component that is taken away before the answer and shown again: 2 requests.
+- **Tests:** R7 and R8 stay `test.fails`.
+- **What would make it plain:** an option of the query to let a request end, or a request that goes on while the client still has a
+  caller for it.
+
+## U-33: what a query can show is counted from when it was stored, and a later component gets another object (cannot replace)
+
+- **Library:** torioki (`cache.md`, "Fresh and stale"; `react.md`: "When a refetch brings the same data, `current` stays the same object").
+  **App files:** `src/lib/shown.ts`, `useResource.ts`.
+- **What happened:** `gcTime` of TanStack Query began when the last reader of an answer went. torioki counts from when the answer was
+  stored, and "only a query that is being read keeps what it shows for longer". So a page that was open for 6 minutes, left and opened
+  again showed a loader (R13), and so did a component that came beside one that showed the answer (R14b). And the same object for an
+  equal answer holds for a query that stays, not for one that comes after the refresh (R15).
+- **Smallest input:** a component with `useQuery(api, '/a', { staleTime: 60_000 })`, shown for 6 minutes; a second one beside it: no data
+  in it until the answer comes.
+- **Tests:** R13, R14b, R15, F5b.
+- **Done:** `src/lib/shown.ts` keeps, by address and share token, what the hooks show, for 5 minutes after the last one went, and gives a
+  new answer the parts of the one before that say the same, as `replaceEqualDeep` did. `touch(key)` empties it for the key, as the key of
+  a query was another one after it. It is a second, small cache above the one of torioki.
 
 ## Bugs of the app that master has too
 

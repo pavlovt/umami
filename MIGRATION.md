@@ -189,12 +189,13 @@ in one page. The helpers:
 
 | File | What it is |
 | :--- | :--- |
-| `src/components/hooks/useResource.ts` | `useResource<T>(path, params, options)`: a GET as a bound `resource` of the component. Gives `{ data, isLoading, isFetching, error }`, as `useQuery` did, so the components that read a hook do not change |
+| `src/components/hooks/useResource.ts` | `useResource<T>(path, params, options)`: a GET as a `useQuery` of `torioki/react` (a bound `resource` until the caching fixes, see below). Gives `{ data, isLoading, isFetching, error }`, as `useQuery` did, so the components that read a hook do not change |
 | `src/components/hooks/usePagedResource.ts` | the same with `page, search, orderBy, sortDescending` of the URL before the parameters: what `usePagedQuery` was |
 | `src/components/hooks/queries/useUpdateAction.ts` | a POST as an `action`: what `useUpdateQuery` was (`mutateAsync`, `mutate`, `isPending`, `error`, `touch`, `toast`) |
 | `src/components/hooks/queries/useDeleteAction.ts` | a DELETE as an `action`: what `useDeleteQuery` was |
 | `src/components/hooks/queries/useWrite.ts` | the `action` under the two: each run has its own outcome (finding U-26), and waits for the connection |
 | `src/lib/online.ts` | the wait for the connection, for the GETs of both clients and for `useWrite` (finding U-27) |
+| `src/lib/shown.ts` | what the data hooks have on the screen, by address: kept for 5 minutes after its last reader went, and an equal answer is the same object (findings U-31 and U-33) |
 | `src/store/modified.rune.ts` | `touch(key)` also drops the answers of torioki that have `key` as a tag |
 
 Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
@@ -203,12 +204,17 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 
 | Before | Now |
 | :--- | :--- |
-| `staleTime` 60 s | `useResource` puts `cache: { staleTime: 60_000 }` into each call (`options.staleTime` for another). A bare `api.get` still asks each time |
+| `staleTime` 60 s | `useResource` gives `staleTime: 60_000` to its query (`options.staleTime` for another). A bare `api.get` still asks each time |
 | `retry: false` | torioki does not retry unless told |
 | `refetchOnWindowFocus: false` | `refetchOnFocus` of a resource is off |
 | `refetchOnReconnect` (on by default) | a listener for `online` in `useResource`: what failed or is stale is asked for again (finding U-27) |
 | `networkMode: 'online'` (the default) | between `offline` and `online` a GET waits in the `fetch` of the client, a write in `useWrite` |
-| `gcTime` 5 min | the same in torioki, counted from when the answer was stored |
+| `gcTime` 5 min | torioki counts its 5 minutes from when the answer was stored. `src/lib/shown.ts` keeps what is on the screen, and for 5 minutes after the last component that showed it went; `touch(key)` empties it for the key |
+| the answer in the first render, an old one while it is asked again | `useQuery` of `torioki/react`, and `src/lib/shown.ts` for what the query does not give |
+| `structuralSharing` | `shareEqual` of `src/lib/shown.ts` |
+| `refetchOnMount: false` | the option of the same name of `useResource` (`useSubscription`) |
+| no limit on the length of an answer | `maxBodySize` of both clients |
+| a request goes on when its page is left | **not there**: a query aborts it (finding U-32) |
 | one request for many readers | torioki shares the request and the answer by the address |
 | `data`, `isLoading`, `isFetching`, `error` | `current`; `loading` with no data; `loading`; `error` or `null`. An error is the `ApiError` of the client: `message`, `code`, `status` |
 
@@ -286,8 +292,23 @@ Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
 
 - After a `touch` a hook without `keepPrevious` keeps its data while it asks again (`isFetching`), where a new key gave no data
   and `isLoading`. `LoadingPanel` shows its spinner for both.
-- When the values of a hook change, `isFetching` is `true` for at least one render, also when the answer is fresh (finding U-11).
-- `enabled: false` shows what this component's resource kept, not what another component fetched for the same address.
+- A request is aborted when the last component that reads it goes, and is sent again on the way back (finding U-32).
+- `enabled: false` shows what is on the screen for its address, or was within the last 5 minutes, as before.
+
+**Changed for the caching (2026-12-31, `migration/caching/REPORT.md`).** The helper was a bound `resource` for each component, which
+began empty: a loader first, also for a fresh answer, and no old answer while it is asked again. It is a `useQuery` of
+`torioki/react` now, so the `$state` and the `$effect.pre` of U-11 are gone, and its effects are `useEffect`. What a query does
+not do is in the helper and in `src/lib/shown.ts`:
+
+- a render with nothing in it when the address changes (also with `keepPrevious`), and `loading` for a fresh answer (U-31);
+- answers on the screen for longer than 5 minutes, and an equal answer as the same object for a component that comes later (U-33);
+- `refetchOnMount: false`: a `staleTime` of 23 days, and a drop when nothing showed the answer for 5 minutes (U-19);
+- the return of the connection: one `refetch()` for an address, as two queries of one address send two (U-28);
+- `refetchInterval`: the timer of the helper, as before (U-12, U-28).
+
+A form that reads its values once must not show its loader for `isFetching`: a refresh takes the form away, with what was typed
+(`SimpleShareEditForm` is the example). A `touch` that other pages need goes after the `await` of the write, not into `onSuccess`,
+which is dropped when the component is gone.
 
 **`'use no memo'`** is out of `useWebsiteQuery`, `useWebsiteStatsQuery` and `useRealtimeQuery`. The new helpers and
 `useUserWebsitesQuery` have none. `next build --turbo` says whether React Compiler takes them (see the checks).

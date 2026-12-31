@@ -135,7 +135,8 @@ test('R6b a filter that is changed back: its answer is there at once, no loader 
   expect(a.shown.replace(/^2 /, '')).toBe('1');
 });
 
-// Port: 2 requests. The request is aborted when the last component that reads it goes.
+// Port: 2 requests. A query of torioki aborts its request when the last component that reads it goes,
+// and nothing turns that off (finding U-32).
 test.fails('R7 a page that is left before its answer came: the answer is kept, the way back sends nothing', async () => {
   server.hold = true;
   const a = session('1');
