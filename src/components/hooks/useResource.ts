@@ -1,6 +1,10 @@
 import { $effect, $state, useFactory } from '@re-runes/react';
 import { type ApiError, api, query, resource } from '@/lib/api.rune';
+import { cloud } from '@/lib/cloud.rune';
 import { buildPath } from '@/lib/url';
+
+/** The paths a timer of `refetchInterval` is dropping right now. */
+const dropping = new Set<string>();
 
 /** For how long an answer is shown without asking again: the `staleTime` the QueryClient had. */
 export const STALE_TIME = 60_000;
@@ -10,9 +14,9 @@ export interface ResourceOptions {
   enabled?: boolean;
   /** As `placeholderData: keepPreviousData`. Read once, when the component is first rendered. */
   keepPrevious?: boolean;
-  /** Ask again every so many milliseconds, while the tab is shown. */
+  /** Ask again so many milliseconds after the last answer or failure, while the tab is shown. */
   refetchInterval?: number;
-  /** As `refetchOnWindowFocus: true` with `refetchOnReconnect: true`: torioki has one option for both. */
+  /** As `refetchOnWindowFocus: true`. When the connection is back every resource asks (finding U-27). */
   refetchOnFocus?: boolean;
   staleTime?: number;
   /** The `resource` of another client than the API's, such as `cloudResource`. Read once. */
@@ -46,6 +50,7 @@ export function useResource<T = any>(
   } = options;
   // Not a default in the pattern above: re-runes writes the import as a call (finding U-6).
   const client = options.client ?? resource;
+  const owner = options.client ? cloud : api;
   // The query string is written by the app's own function, as `get` of `useApi` wrote it (finding U-3).
   const url = buildPath(path, params ?? {});
   const tags = options.tags ?? [];
@@ -67,27 +72,59 @@ export function useResource<T = any>(
       : client<T>(() => source.call, { when: () => source.enabled, keepPrevious, refetchOnFocus }),
   );
 
+  const { loading } = made;
+
   // `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh
   // by the `staleTime` of the call. So the answer is dropped, and every resource that shows it asks
-  // again, with one request (finding U-12).
+  // again (finding U-12). A drop aborts the request under way: the wait begins when that has ended, as
+  // with TanStack Query, and of several components that show the answer the first one asks for all.
   $effect(() => {
-    if (!refetchInterval || !enabled) {
+    if (!refetchInterval || !enabled || loading) {
       return;
     }
 
     const id = setInterval(() => {
-      if (!document.hidden) {
-        void api.invalidate({ exact: path });
+      if (document.hidden || made.loading || dropping.has(path)) {
+        return;
       }
+
+      dropping.add(path);
+      // When this ends the drop is known to all: they are `loading`.
+      void api.invalidate({ exact: path }).finally(() => dropping.delete(path));
     }, refetchInterval);
 
     return () => clearInterval(id);
   });
 
+  // As `refetchOnReconnect` of TanStack Query, which was on: what failed or is stale is asked for again
+  // when the connection is back. torioki has one option for this and for the focus of the tab, which
+  // the app does not want (finding U-27).
+  $effect(() => {
+    let gone = false;
+
+    // It reads the state and not the values of a render: a render while it waits must not end it.
+    const again = async () => {
+      const { url: shown, cache } = source.call;
+      // `refetch()` would be `loading` for a moment also when the answer is fresh.
+      const kept = await owner.peek(shown, { cache });
+
+      if (!gone && source.enabled && !made.loading && (made.error || !kept || kept.stale)) {
+        void made.refetch();
+      }
+    };
+
+    window.addEventListener('online', again);
+
+    return () => {
+      gone = true;
+      window.removeEventListener('online', again);
+    };
+  });
+
   // In the render that brings other values the resource still shows the ones before.
   const behind = source.key !== key;
   const data = behind && !keepPrevious ? undefined : (made.current as T | undefined);
-  const isFetching = enabled && (behind || made.loading);
+  const isFetching = enabled && (behind || loading);
 
   // `stale` is also true for an answer that is only old by its time, so it counts while one is asked.
   const isPlaceholderData =

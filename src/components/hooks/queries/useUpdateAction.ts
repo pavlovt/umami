@@ -1,8 +1,8 @@
-import { useFactory } from '@re-runes/react';
 import { useToast } from '@umami/react-zen';
 import { useState } from 'react';
-import { type ApiError, action, api } from '@/lib/api.rune';
+import { type ApiError, api } from '@/lib/api.rune';
 import { touch } from '@/store/modified.rune';
+import { useWrite } from './useWrite';
 
 export interface WriteOptions<Out> {
   onSuccess?: (answer: Out) => unknown;
@@ -11,13 +11,12 @@ export interface WriteOptions<Out> {
 
 /**
  * A POST of the API as an `action`: what `useUpdateQuery` was. `mutateAsync` rejects with the
- * `ApiError` of a failure, as it did. See `MIGRATION.md`, "U3: the pattern".
+ * `ApiError` of a failure, as it did. It drops nothing by itself: a `touch` after it would abort what
+ * the drop had just asked for (finding U-15). See `MIGRATION.md`, "U3: the pattern".
  */
 export function useUpdateAction<Out = any>(path: string, params?: Record<string, any>) {
-  const write = useFactory(() =>
-    action((input: { path: string; body: Record<string, any> }) =>
-      api.post<Out>(input.path, input.body),
-    ),
+  const write = useWrite((input: { path: string; body: Record<string, any> }) =>
+    api.post<Out>(input.path, input.body, { invalidates: false }),
   );
   const { toast } = useToast();
   // `action` has no `reset()`: the error that was put away is remembered instead (finding U-17).
@@ -25,12 +24,13 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
 
   async function mutateAsync(data?: Record<string, any> | null, options?: WriteOptions<Out>) {
     // The path and the parameters are those of the render that made this function.
-    const answer = (await write.run({ path, body: { ...data, ...params } })) as Out;
+    let answer: Out;
 
-    // `run` never rejects: a failure is in `error` (finding U-13).
-    if (write.error) {
-      void options?.onError?.(write.error as ApiError);
-      throw write.error;
+    try {
+      answer = await write.run({ path, body: { ...data, ...params } });
+    } catch (error) {
+      void options?.onError?.(error as ApiError);
+      throw error;
     }
 
     void options?.onSuccess?.(answer);
@@ -44,7 +44,7 @@ export function useUpdateAction<Out = any>(path: string, params?: Record<string,
       mutateAsync(data, options).catch(() => {});
     },
     isPending: write.pending,
-    error: (write.error === dismissed ? null : (write.error ?? null)) as ApiError | null,
+    error: write.error === dismissed ? null : write.error,
     reset: () => setDismissed(write.error),
     touch,
     toast,

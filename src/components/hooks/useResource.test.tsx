@@ -212,6 +212,158 @@ test('refetchInterval asks again by itself, also while the answer is fresh', asy
   expect(shown()).not.toBe('a#1');
 });
 
+/** Answers after `ms`, unless the request is aborted first: then it counts as `aborted`. */
+function answerAfter(ms: number) {
+  const count = { sent: 0, aborted: 0 };
+
+  fetchMock.mockImplementation((request, init) => {
+    const signal = init?.signal ?? request.signal;
+    count.sent++;
+
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => resolve(Response.json({ id: 'slow', n: fetchMock.mock.calls.length })),
+        ms,
+      );
+      signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        count.aborted++;
+        reject(signal.reason);
+      });
+    });
+  });
+
+  return count;
+}
+
+test('an answer slower than the refetchInterval is shown: the next tick does not abort its request', async () => {
+  const count = answerAfter(150);
+
+  render(<Probe path="/t15/a" options={{ refetchInterval: 60 }} />);
+  await waitFor(() => expect(shown()).toMatch(/^slow#/));
+  await waitFor(() => expect(count.sent).toBe(3), { timeout: 2000 });
+
+  expect(count.aborted).toBe(0);
+});
+
+test('ten components with one refetchInterval send one request for each tick', async () => {
+  const count = answerAfter(30);
+  const many = Array.from({ length: 10 }, (_, index) => index);
+
+  render(
+    <div>
+      {many.map(index => (
+        <Probe key={index} path="/t16/a" options={{ refetchInterval: 300 }} />
+      ))}
+    </div>,
+  );
+  await wait(150);
+  expect(count).toEqual({ sent: 1, aborted: 0 });
+
+  // One tick is at about 330 ms, the one after it at about 660 ms.
+  await wait(350);
+  expect(count).toEqual({ sent: 2, aborted: 0 });
+  expect(screen.getAllByTestId('probe').map(probe => probe.textContent)).toEqual(
+    many.map(() => 'slow#2'),
+  );
+});
+
+const connection = (type: 'online' | 'offline') =>
+  act(() => {
+    window.dispatchEvent(new Event(type));
+  });
+
+test('a request that failed is sent again when the connection is back, and not when the tab is shown', async () => {
+  fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+
+  render(
+    <>
+      <Probe path="/t17/a" />
+      <Probe path="/t17/a" />
+    </>,
+  );
+  await waitFor(() =>
+    expect(screen.getAllByTestId('probe')[0].textContent).toContain('Failed to fetch'),
+  );
+
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await wait();
+  expect(requests()).toEqual(['/t17/a']);
+
+  connection('online');
+  await waitFor(() => expect(screen.getAllByTestId('probe')[1].textContent).toBe('a#2'));
+  await wait();
+  expect(requests()).toEqual(['/t17/a', '/t17/a']);
+});
+
+test('the connection is back: a stale answer is asked for again, a fresh or a disabled one is not', async () => {
+  render(
+    <>
+      <Probe path="/t18/fresh" />
+      <Probe path="/t18/stale" options={{ staleTime: 20 }} />
+      <Probe path="/t18/focus" options={{ staleTime: 20, refetchOnFocus: true }} />
+      <Probe path="/t18/off" options={{ enabled: false }} />
+    </>,
+  );
+  await wait();
+  expect(requests().sort()).toEqual(['/t18/focus', '/t18/fresh', '/t18/stale']);
+  seen = [];
+
+  connection('online');
+  await wait();
+
+  expect(requests().slice(3).sort()).toEqual(['/t18/focus', '/t18/stale']);
+  // Nothing loads in the component with the fresh answer.
+  expect(seen.filter(line => line.startsWith('fresh:') && line.endsWith(':true'))).toEqual([]);
+});
+
+test('without a connection a request waits, also a write, and goes on when it is back', async () => {
+  let answer: unknown;
+  connection('offline');
+
+  try {
+    render(
+      <>
+        <Probe path="/t19/a" />
+        <Writer path="/t19/things" />
+      </>,
+    );
+    await act(async () => {
+      void update.mutateAsync({ name: 'x' }).then(given => {
+        answer = given;
+      });
+    });
+    await wait();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getAllByTestId('probe').map(probe => probe.textContent)).toEqual([
+      'loading',
+      'pending',
+    ]);
+  } finally {
+    connection('online');
+  }
+
+  await waitFor(() => expect(screen.getAllByTestId('probe')[0].textContent).toMatch(/^a#/));
+  await waitFor(() => expect(answer).toMatchObject({ id: 'things' }));
+  expect(requests()).toEqual(['/t19/a']);
+  expect(requests('POST')).toEqual(['/t19/things']);
+});
+
+test('a component that goes while its request waits for the connection sends nothing', async () => {
+  connection('offline');
+  const view = render(<Probe path="/t21/a" />);
+  await wait();
+  view.unmount();
+  await wait();
+  connection('online');
+  await wait();
+
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 test('a paged list sends the page, the search and the order of the URL before its own parameters', async () => {
   render(<PagedProbe path="/t10/list" params={{ pageSize: 20 }} />, {
     route: '/websites?page=2&search=shop&orderBy=name&sortDescending=true',
@@ -268,6 +420,59 @@ test('a failed write rejects with the error of the API, shows it, and does not c
   expect(onSuccess).not.toHaveBeenCalled();
   expect(shown()).toBe('Not allowed');
   expect(requests('POST')).toEqual(['/t12/fail']);
+});
+
+test.each([
+  ['the first fails, the second succeeds', 'fail', 'ok'],
+  ['the first succeeds, the second fails', 'ok', 'fail'],
+])('two writes at once each get their own outcome: %s', async (_, first, second) => {
+  // The one that was started first ends last.
+  fetchMock.mockImplementation(async request => {
+    const { name } = await request.clone().json();
+    await new Promise(resolve => setTimeout(resolve, name === first ? 60 : 10));
+
+    return name === 'fail'
+      ? Response.json({ error: { message: 'Not allowed' } }, { status: 403 })
+      : Response.json({ name });
+  });
+  render(<Writer path="/t22/things" />);
+  const succeeded = vi.fn();
+  const failed = vi.fn();
+  const save = (name: string) =>
+    update
+      .mutateAsync({ name }, { onSuccess: succeeded, onError: failed })
+      .catch(error => error.message);
+  let outcomes: unknown[] = [];
+
+  await act(async () => {
+    outcomes = await Promise.all([save(first), save(second)]);
+  });
+
+  const expected = { ok: { name: 'ok' }, fail: 'Not allowed' };
+  expect(outcomes).toEqual([first, second].map(name => expected[name as keyof typeof expected]));
+  expect(succeeded.mock.calls).toEqual([[{ name: 'ok' }]]);
+  expect(failed).toHaveBeenCalledTimes(1);
+});
+
+test('a write drops nothing by itself: one touch after it is one request', async () => {
+  render(
+    <>
+      <Probe path="/t23/a" options={{ tags: ['t23'] }} />
+      <Probe path="/t23/a/below" />
+      <Writer path="/t23/a" />
+    </>,
+  );
+  await wait();
+
+  await act(async () => {
+    await update.mutateAsync({ name: 'x' });
+  });
+  await wait();
+  expect(requests().sort()).toEqual(['/t23/a', '/t23/a/below']);
+
+  act(() => touch('t23'));
+  await wait();
+  expect(requests().sort()).toEqual(['/t23/a', '/t23/a', '/t23/a/below']);
 });
 
 test('useDeleteAction sends a DELETE with its parameters in the query string', async () => {

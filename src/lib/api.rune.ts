@@ -3,6 +3,7 @@ import { bind } from 'torioki/re-runes/react';
 import { getApiUrl } from '@/lib/api-url';
 import { getClientAuthToken } from '@/lib/client';
 import { SHARE_CONTEXT_HEADER, SHARE_TOKEN_HEADER } from '@/lib/constants';
+import { fetchOnline } from '@/lib/online';
 import { app } from '@/store/app.rune';
 
 /** What a failed call rejects with: the `error` of the API's answer, as `useApi` gives it. */
@@ -90,7 +91,7 @@ export const api = createClient({
   cache: { vary: [SHARE_TOKEN_HEADER] },
   // As `src/lib/fetch`: the browser asks the server each time. Not `cache: 'no-cache'` of the
   // client, which would also make every `staleTime` of a call void.
-  fetch: (input, init) => fetch(input, { ...init, cache: 'no-cache' }),
+  fetch: fetchOnline,
   onRequest: process.env.apiUrl ? toAppRoute : undefined,
   mapError: toApiError,
 });

@@ -1,6 +1,7 @@
 import { createClient, ToriokiError } from 'torioki';
 import { bind } from 'torioki/re-runes/react';
 import type { ApiError } from '@/lib/api.rune';
+import { fetchOnline } from '@/lib/online';
 
 // As `httpGet` of `src/lib/fetch` with the check of `res.ok` the callers made: the `message` and the
 // `code` of the answer's `error`, and its `status` or else the one of the response.
@@ -23,7 +24,7 @@ function toCloudError(error: unknown) {
  */
 export const cloud = createClient({
   headers: () => ({ accept: 'application/json', 'content-type': 'application/json' }),
-  fetch: (input, init) => fetch(input, { ...init, cache: 'no-cache' }),
+  fetch: fetchOnline,
   mapError: toCloudError,
 });
 
