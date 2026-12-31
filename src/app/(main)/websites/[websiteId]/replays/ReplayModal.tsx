@@ -5,7 +5,7 @@ import { ReplayPlayback } from '@/app/(main)/websites/[websiteId]/replays/[repla
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { useNavigation } from '@/components/hooks';
 import { buildPath } from '@/lib/url';
-import type { ReplaySource } from '@/store/replays';
+import type { ReplaySource } from '@/store/replays.rune';
 import styles from './ReplayModal.module.css';
 
 export interface ReplayModalProps extends ModalProps {

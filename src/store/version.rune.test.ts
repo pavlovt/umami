@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getItem } from '@/lib/storage';
-import { checkVersion, useVersion } from './version';
+import { checkVersion, version } from './version.rune';
 
 vi.mock('@/lib/storage', () => ({
   getItem: vi.fn(),
@@ -22,7 +22,7 @@ function mockFetch(response: { ok: boolean; body?: any }) {
 }
 
 beforeEach(() => {
-  useVersion.setState({ ...initialState }, true);
+  Object.assign(version, initialState);
   vi.mocked(getItem).mockReset();
 });
 
@@ -36,9 +36,8 @@ describe('checkVersion', () => {
 
     await checkVersion();
 
-    const state = useVersion.getState();
-    expect(state.checked).toBe(false);
-    expect(state.latest).toBeNull();
+    expect(version.checked).toBe(false);
+    expect(version.latest).toBeNull();
   });
 
   test('marks an update available when latest is newer', async () => {
@@ -50,11 +49,10 @@ describe('checkVersion', () => {
 
     await checkVersion();
 
-    const state = useVersion.getState();
-    expect(state.checked).toBe(true);
-    expect(state.latest).toBe('2.0.0');
-    expect(state.hasUpdate).toBe(true);
-    expect(state.releaseUrl).toBe('https://release');
+    expect(version.checked).toBe(true);
+    expect(version.latest).toBe('2.0.0');
+    expect(version.hasUpdate).toBe(true);
+    expect(version.releaseUrl).toBe('https://release');
   });
 
   test('does not flag an update when latest is not newer', async () => {
@@ -63,9 +61,8 @@ describe('checkVersion', () => {
 
     await checkVersion();
 
-    const state = useVersion.getState();
-    expect(state.checked).toBe(true);
-    expect(state.hasUpdate).toBe(false);
+    expect(version.checked).toBe(true);
+    expect(version.hasUpdate).toBe(false);
   });
 
   test('does not flag an update when the latest version was already dismissed', async () => {
@@ -74,8 +71,7 @@ describe('checkVersion', () => {
 
     await checkVersion();
 
-    const state = useVersion.getState();
-    expect(state.checked).toBe(true);
-    expect(state.hasUpdate).toBe(false);
+    expect(version.checked).toBe(true);
+    expect(version.hasUpdate).toBe(false);
   });
 });

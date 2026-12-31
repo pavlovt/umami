@@ -2,13 +2,11 @@ import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
 import { TIMEZONE_CONFIG, TIMEZONE_LEGACY } from '@/lib/constants';
 import { getTimezone } from '@/lib/date';
 import { setItem } from '@/lib/storage';
-import { setTimezone, useApp } from '@/store/app';
+import { app, setTimezone } from '@/store/app.rune';
 import { useLocale } from './useLocale';
 
-const selector = (state: { timezone: string }) => state.timezone;
-
 export function useTimezone() {
-  const timezone = useApp(selector);
+  const timezone = app.timezone;
   const localTimeZone = getTimezone();
   const { dateLocale } = useLocale();
 

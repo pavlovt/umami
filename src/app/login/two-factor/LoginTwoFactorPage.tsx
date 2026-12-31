@@ -18,7 +18,7 @@ import { useMessages, useTwoFactorVerifyMutation } from '@/components/hooks';
 import { Logo } from '@/components/svg';
 import { setClientAuthToken } from '@/lib/client';
 import { consumeReturnUrl } from '@/lib/return-url';
-import { setUser } from '@/store/app';
+import { setUser } from '@/store/app.rune';
 
 export function LoginTwoFactorPage() {
   'use no memo';

@@ -1,5 +1,4 @@
 import { Box, Button, Column, Icon, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
-import { produce } from 'immer';
 import { Fragment, useState } from 'react';
 import {
   Group,
@@ -35,7 +34,7 @@ export function BoardEditRow({
   onMoveDown: (id: string) => void;
   onRegisterRef: (rowId: string, ref: GroupImperativeHandle | null) => void;
 }) {
-  const { board, updateBoard } = useBoard();
+  const { changeParameters } = useBoard();
   const [showActions, setShowActions] = useState(false);
   const moveUpDisabled = rowIndex === 0;
   const addColumnDisabled = columns.length >= MAX_COLUMNS;
@@ -46,41 +45,35 @@ export function BoardEditRow({
   };
 
   const handleAddColumn = () => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        const rowIndex = draft.rows.findIndex(row => row.id === rowId);
-        const row = draft.rows[rowIndex];
+    changeParameters(draft => {
+      const rowIndex = draft.rows.findIndex(row => row.id === rowId);
+      const row = draft.rows[rowIndex];
 
-        if (!row) {
-          draft.rows[rowIndex] = { id: uuid(), columns: [] };
-        }
-        row.columns.push({ id: uuid(), component: null });
-      }),
+      if (!row) {
+        draft.rows[rowIndex] = { id: uuid(), columns: [] };
+      }
+      row.columns.push({ id: uuid(), component: null });
     });
   };
 
   const handleRemoveColumn = (columnId: string) => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        const row = draft.rows.find(row => row.id === rowId);
-        if (row) {
-          row.columns = row.columns.filter(col => col.id !== columnId);
-        }
-      }),
+    changeParameters(draft => {
+      const row = draft.rows.find(row => row.id === rowId);
+      if (row) {
+        row.columns = row.columns.filter(col => col.id !== columnId);
+      }
     });
   };
 
   const handleSetComponent = (columnId: string, config: BoardComponentConfig | null) => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        const row = draft.rows.find(row => row.id === rowId);
-        if (row) {
-          const col = row.columns.find(col => col.id === columnId);
-          if (col) {
-            col.component = config;
-          }
+    changeParameters(draft => {
+      const row = draft.rows.find(row => row.id === rowId);
+      if (row) {
+        const col = row.columns.find(col => col.id === columnId);
+        if (col) {
+          col.component = config;
         }
-      }),
+      }
     });
   };
 

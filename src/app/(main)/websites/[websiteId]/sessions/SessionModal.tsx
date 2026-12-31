@@ -3,7 +3,7 @@ import { Column, Dialog, Modal, type ModalProps } from '@umami/react-zen';
 import { SessionProfile } from '@/app/(main)/websites/[websiteId]/sessions/SessionProfile';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { useMobile, useNavigation } from '@/components/hooks';
-import { useApp } from '@/store/app';
+import { app } from '@/store/app.rune';
 import styles from './SessionModal.module.css';
 
 export interface SessionModalProps extends ModalProps {
@@ -19,7 +19,7 @@ export function SessionModal({ websiteId, className, ...props }: SessionModalPro
   } = useNavigation();
   const { isMobile } = useMobile();
   const isSharePage = pathname.includes('/share/');
-  const shareParameters = useApp((state: any) => state.share?.parameters);
+  const shareParameters = app.share?.parameters;
   // Session detail is only served to shares that include the Sessions section.
   const hasSectionParameters = Object.entries(shareParameters ?? {}).some(
     ([key, value]) => key !== 'allowFilter' && typeof value === 'boolean',

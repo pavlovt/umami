@@ -6,7 +6,7 @@ import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { TypeIcon } from '@/components/common/TypeIcon';
 import { useFormat, useMessages, useNavigation } from '@/components/hooks';
-import { clearReplays, setReplays } from '@/store/replays';
+import { clearReplays, setReplays } from '@/store/replays.rune';
 
 function formatDuration(ms: number) {
   const seconds = Math.floor(ms / 1000);

@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { setShareData, useApp } from '@/store/app';
+import { app, setShareData } from '@/store/app.rune';
 import { useApi } from '../useApi';
 
 export function useShareTokenQuery(slug: string) {
   'use no memo';
   const { get, useQuery } = useApi();
-  const shareId = useApp(state => state.share?.shareId);
-  const shareToken = useApp(state => state.shareToken?.token);
+  const shareId = app.share?.shareId;
+  const shareToken = app.shareToken?.token;
   const query = useQuery({
     queryKey: ['share', slug],
     queryFn: async () => get(`/share/${slug}`),

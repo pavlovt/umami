@@ -4,7 +4,7 @@ import { DateDistance } from '@/components/common/DateDistance';
 import { useMessages, useNavigation } from '@/components/hooks';
 
 import { useEffect } from 'react';
-import { clearReplays, setReplays } from '@/store/replays';
+import { clearReplays, setReplays } from '@/store/replays.rune';
 
 export function SavedReplaysTable({ websiteId, ...props }: DataTableProps & { websiteId: string }) {
   const { t, labels } = useMessages();

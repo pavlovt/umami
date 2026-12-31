@@ -2,13 +2,11 @@ import { Button, ListItem, Row, Select } from '@umami/react-zen';
 import { useMessages } from '@/components/hooks';
 import { DEFAULT_TIME_FORMAT, TIME_FORMAT_CONFIG, TIME_FORMATS } from '@/lib/constants';
 import { setItem } from '@/lib/storage';
-import { setTimeFormat, useApp } from '@/store/app';
-
-const selector = (state: { timeFormat: string }) => state.timeFormat;
+import { app, setTimeFormat } from '@/store/app.rune';
 
 export function TimeFormatSetting() {
   const { t, labels } = useMessages();
-  const timeFormat = useApp(selector);
+  const timeFormat = app.timeFormat;
 
   const saveTimeFormat = (value: string) => {
     setItem(TIME_FORMAT_CONFIG, value);

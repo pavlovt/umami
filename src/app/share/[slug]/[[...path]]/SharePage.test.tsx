@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { ShareProvider } from '@/app/share/ShareProvider';
-import { setShareData } from '@/store/app';
+import { setShareData } from '@/store/app.rune';
 import { resetTestNavigation } from '@/test/navigation';
 import { render, screen } from '@/test/render';
 import { SharePage } from './SharePage';

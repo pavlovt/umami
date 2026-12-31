@@ -8,7 +8,7 @@ const fetchMock = vi.fn<(input: Request, init?: RequestInit) => Promise<Response
 // A new client for each test, with the store that it reads.
 async function load() {
   vi.resetModules();
-  setShareData = (await import('@/store/app')).setShareData;
+  setShareData = (await import('@/store/app.rune')).setShareData;
   return (await import('./api.rune')).api;
 }
 

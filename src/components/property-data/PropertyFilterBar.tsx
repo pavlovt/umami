@@ -12,6 +12,7 @@ export function PropertyFilterBar({
   filters: PropertyFilter[];
   onChange: (filters: PropertyFilter[]) => void;
 }) {
+  'use no memo';
   const { t, labels } = useMessages();
 
   if (!filters.length) return null;

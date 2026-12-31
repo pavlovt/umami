@@ -1,6 +1,7 @@
 'use client';
+import { $state } from '@re-runes/react';
 import { Loading, useToast } from '@umami/react-zen';
-import { createContext, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuid } from 'uuid';
 import { useApi, useMessages, useModified, useNavigation } from '@/components/hooks';
 import { useBoardQuery } from '@/components/hooks/queries/useBoardQuery';
@@ -14,6 +15,8 @@ export interface BoardContextValue {
   board: Partial<Board>;
   editing: boolean;
   updateBoard: (data: Partial<Board>) => void;
+  /** Changes the parameters of the board in place: `change` gets the ones being edited. */
+  changeParameters: (change: (parameters: BoardParameters) => void) => void;
   saveBoard: () => Promise<Board>;
   isPending: boolean;
   registerLayoutGetter: (getter: LayoutGetter) => void;
@@ -70,8 +73,8 @@ export function BoardProvider({
   const { t, labels, messages } = useMessages();
   const { router, renderUrl, teamId } = useNavigation();
 
-  const [board, setBoard] = useState<Partial<Board>>(data ?? createDefaultBoard());
-  const boardRef = useRef<Partial<Board>>(data ?? createDefaultBoard());
+  // The board being edited. Handlers read and change it as it is now; a render gets a snapshot.
+  const state = $state<{ board: Partial<Board> }>({ board: data ?? createDefaultBoard() });
   const layoutGetterRef = useRef<LayoutGetter | null>(null);
 
   const registerLayoutGetter = useCallback((getter: LayoutGetter) => {
@@ -86,8 +89,7 @@ export function BoardProvider({
         parameters: sanitizeBoardParameters(data.parameters),
       };
 
-      boardRef.current = nextBoard;
-      setBoard(nextBoard);
+      state.board = nextBoard;
     }
   }, [data]);
 
@@ -106,16 +108,15 @@ export function BoardProvider({
   });
 
   const updateBoard = useCallback((data: Partial<Board>) => {
-    setBoard(current => {
-      const nextBoard = { ...current, ...data };
-      boardRef.current = nextBoard;
+    Object.assign(state.board, data);
+  }, []);
 
-      return nextBoard;
-    });
+  const changeParameters = useCallback((change: (parameters: BoardParameters) => void) => {
+    change(state.board.parameters);
   }, []);
 
   const saveBoard = useCallback(async () => {
-    const currentBoard = boardRef.current;
+    const currentBoard = $state.snapshot(state.board) as Partial<Board>;
     const defaultName = t(labels.untitled);
 
     // Get current layout sizes from BoardEditBody if registered
@@ -148,7 +149,15 @@ export function BoardProvider({
 
   return (
     <BoardContext.Provider
-      value={{ board, editing, updateBoard, saveBoard, isPending, registerLayoutGetter }}
+      value={{
+        board: state.board,
+        editing,
+        updateBoard,
+        changeParameters,
+        saveBoard,
+        isPending,
+        registerLayoutGetter,
+      }}
     >
       {children}
     </BoardContext.Provider>

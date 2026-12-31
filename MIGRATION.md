@@ -3,11 +3,11 @@
 ## Status (2026-12-31)
 
 **Done:** G1 to G4 (`MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`, the smoke flows in `migration/smoke/`)
-and U1, the way in (below; findings in `MIGRATION-FINDINGS.md`).
+U1, the way in, and U2, the stores (both below; findings in `MIGRATION-FINDINGS.md`).
 
-**Not started:** U2 to U6, B, R1.
+**Not started:** U3 to U6, B, R1.
 
-**Next step:** U2, the stores (Fable, high). The database is in memory: after `docker compose stop` run migrate
+**Next step:** U3. One test fails since U2 and is left so (finding U-7). The database is in memory: after `docker compose stop` run migrate
 and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
 
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
@@ -105,3 +105,54 @@ as in the baseline (9 errors, 14 warnings, 8 infos); `eslint src` clean; `next b
 flows pass on the dev server (18) and on the production build (18, with `SMOKE_PRODUCTION=1`).
 
 **The dev server** on port 3100 did not come back after `next.config.ts` changed; it was started again by hand.
+
+## U2: the stores (done 2026-12-31)
+
+Nothing in `src` imports `zustand` or `immer`, and both are out of `package.json` (`@umami/react-zen` has
+`zustand` as its own dependency, so it stays in `node_modules`). A store is now an object that is read where it is
+used: no hook, no selector, no `getState`/`setState`. The functions that change a store kept their names.
+
+| Before | Now | What it became |
+| :--- | :--- | :--- |
+| `src/store/app.ts`, `useApp` | `src/store/app.rune.ts`, `app` | An object with getters over `$state` (the settings) and `$state.raw` (`share`, `shareToken`, `user`: answers of the API, kept as they came). `useApp(s => s.locale)` is `app.locale`; `useApp.getState()` is `app` |
+| `src/store/cache.ts`, `useCache` | `cache.rune.ts`, `cache` | `$state<Record<string, any>>({})`. No reader, as before |
+| `src/store/dashboard.ts`, `useDashboard` | `dashboard.rune.ts`, `dashboard` | `persisted('umami.dashboard', ...)`, read at `dashboard.current`; `deserialize` lays what is stored over the defaults. No reader, as before |
+| `src/store/replays.ts`, `useReplays` | `replays.rune.ts`, `replayList` | Getters over `$state` (`websiteId`, `source`) and `$state.raw` (the rows) |
+| `src/store/version.ts`, `useVersion` | `version.rune.ts`, `version` | `$state({...})`; `checkVersion` assigns the fields where it used `produce` |
+| `src/store/websites.ts`, `useWebsites` | `websites.rune.ts`, `websites` | `$state<Record<string, WebsiteState>>({})`, changed in place. No reader, as before |
+| the store in `useModified.ts` | `src/store/modified.rune.ts`, `modified` | `$state<Record<string, number>>({})`. `useModified(key)` and `touch` stay, for the query hooks of U3 |
+| the store in `useGlobalState.ts` | `src/store/global.rune.ts`, `globalState` | `$state<Record<string, any>>({})`. `useGlobalState(key, first)` stays; its first value is stored in an effect, not while rendering (finding U-9) |
+| `produce` in `BoardEditBody`, `BoardEditRow` | `changeParameters(draft => ...)` of the board context | `BoardProvider` and `DashboardProvider` keep the board in `$state` of the component, and run the same functions on it. `boardRef` is gone: a handler reads the state as it is now; `saveBoard` sends `$state.snapshot` of it |
+
+**Settings in the browser.** The app store reads `umami.locale`, `umami.timezone`, `umami.timeFormat`,
+`umami.date-range` and `umami.theme` with `getItem` when it loads, as before, and the callers write them with
+`setItem`, as before. So what today's app stored applies, and the form is the same. `umami.theme` has no reader:
+the theme that is shown is react-zen's, under the key `theme`, and U2 did not touch it. `persisted` was tried
+for these settings and taken out: it follows other tabs, and the smoke flow "two tabs" pins that a tab does not
+(finding U-8). Hydration is therefore as it was: the store has the stored values when the page hydrates. On
+`/login` with a stored German locale, 24 h clock, Tokyo timezone and dark theme the browser's console had no
+hydration warning and no warning of re-runes (checked with a script, dev server).
+
+**Outside React.** `src/lib/api.rune.ts` reads `app.share` and `app.shareToken` for each request. `touch`, the
+setters and `checkVersion` are plain functions, called from handlers and effects as before.
+
+**`'use no memo'`.** Taken out of `useLocale`, which compiles. Left in `useApi`, `useSubscription`,
+`useLoginQuery`, `useShareTokenQuery`, `BoardProvider` and `DashboardProvider`: the compiler still refuses them
+(a hook taken from `useApi()`, which is U3's; `useApi` also for finding U-6). Added to four functions that U2 did
+not port and that compiled after U1: `TeamMemberAddForm`, `PropertyFilterBar`, `PropertyFilterRecord`,
+`ErrorStats` (finding U-6). `UpdateNotice`: its `useCallback` became a plain function, for the same finding.
+
+**Awkward**
+- A read by a computed key follows the whole object, so every reader of `useModified` renders for any `touch`
+  (finding U-5; a `test.fails` in `useModified.test.ts` keeps what the app had).
+- Tests that pinned identity (`toBe(user)`, `toBe(share)`) hold only because those fields are `$state.raw`; in
+  `$state` an object that is read back is not the one that was put in.
+- A test resets a store by assigning its fields or deleting its keys; there is no `setState(initial, true)`.
+- The line numbers of React Compiler's errors in `next build --turbo` are of the code re-runes wrote.
+- immer's all-or-nothing is gone (finding U-10).
+
+**Tests.** The six store tests are `*.rune.test.ts` with the cases of before, plus: settings stored by the app
+of before are applied, bad or empty stored values give the defaults, the store does not write storage, another
+tab is not followed, the clock format follows a stored setting, rows of replays keep their identity. New:
+`useModified.test.ts`, `useGlobalState.test.ts`. The mocks of `@/store/app` in `useApi.test.ts` and
+`useSubscription.test.ts` give an `app` object.

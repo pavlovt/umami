@@ -1,13 +1,7 @@
-import { create } from 'zustand';
+import { modified, touch } from '@/store/modified.rune';
 
-const store = create(() => ({}));
-
-export function touch(key: string) {
-  store.setState({ [key]: Date.now() });
-}
+export { touch };
 
 export function useModified(key?: string) {
-  const modified = store(state => state?.[key]);
-
-  return { modified, touch };
+  return { modified: modified[key], touch };
 }

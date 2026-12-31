@@ -4,7 +4,7 @@ import { getApiUrl } from '@/lib/api-url';
 import { getClientAuthToken } from '@/lib/client';
 import { SHARE_CONTEXT_HEADER, SHARE_TOKEN_HEADER } from '@/lib/constants';
 import { type FetchResponse, httpDelete, httpGet, httpPatch, httpPost, httpPut } from '@/lib/fetch';
-import { useApp } from '@/store/app';
+import { app } from '@/store/app.rune';
 
 async function handleResponse(res: FetchResponse): Promise<any> {
   if (!res.ok) {
@@ -17,8 +17,8 @@ async function handleResponse(res: FetchResponse): Promise<any> {
 
 export function useApi() {
   'use no memo';
-  const shareId = useApp(state => state.share?.shareId);
-  const shareToken = useApp(state => state.shareToken?.token);
+  const shareId = app.share?.shareId;
+  const shareToken = app.shareToken?.token;
 
   const shareHeaders =
     shareId && shareToken ? { [SHARE_TOKEN_HEADER]: shareToken, [SHARE_CONTEXT_HEADER]: '1' } : {};

@@ -3,7 +3,7 @@ import { bind } from 'torioki/re-runes/react';
 import { getApiUrl } from '@/lib/api-url';
 import { getClientAuthToken } from '@/lib/client';
 import { SHARE_CONTEXT_HEADER, SHARE_TOKEN_HEADER } from '@/lib/constants';
-import { useApp } from '@/store/app';
+import { app } from '@/store/app.rune';
 
 /** What a failed call rejects with: the `error` of the API's answer, as `useApi` gives it. */
 export interface ApiError extends Error {
@@ -17,10 +17,8 @@ const baseURL = getApiUrl('/').replace(/\/+$/, '');
 // Read for each request: the token is replaced when the password changes, and a share page sets its
 // token after the first render.
 function getHeaders() {
-  const { share, shareToken } = useApp.getState() as {
-    share: { shareId?: string } | null;
-    shareToken: { token?: string } | null;
-  };
+  const share: { shareId?: string } | null = app.share;
+  const shareToken = app.shareToken;
   const shareHeaders =
     share?.shareId && shareToken?.token
       ? { [SHARE_TOKEN_HEADER]: shareToken.token, [SHARE_CONTEXT_HEADER]: '1' }

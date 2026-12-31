@@ -14,7 +14,7 @@ import {
   useUpdateQuery,
   useWebsiteSessionQuery,
 } from '@/components/hooks';
-import { type ReplaySource, useReplays } from '@/store/replays';
+import { type ReplaySource, replayList } from '@/store/replays.rune';
 import { touch } from '@/components/hooks/useModified';
 import { getReplayViewport } from '@/lib/replay';
 import { ReplayPlayer } from './ReplayPlayer';
@@ -45,9 +45,9 @@ export function ReplayPlayback({
   const { router, updateParams } = useNavigation();
   const [savedState, setSavedState] = useState<{ replayId: string; isSaved: boolean } | null>(null);
   const { mutate } = useUpdateQuery(`/websites/${websiteId}/replays/saved/${replayId}`);
-  const replays = useReplays(state => state.replays);
-  const replayWebsiteId = useReplays(state => state.websiteId);
-  const storedReplaySource = useReplays(state => state.source);
+  const replays = replayList.replays;
+  const replayWebsiteId = replayList.websiteId;
+  const storedReplaySource = replayList.source;
   const getReplayId = (r: any) => r.visitId || r.id;
 
   const navigationReplays = replayWebsiteId === websiteId && storedReplaySource === replaySource ? replays : [];

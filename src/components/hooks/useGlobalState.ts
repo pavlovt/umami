@@ -1,13 +1,18 @@
-import { create } from 'zustand';
-
-const store = create(() => ({}));
+import { useEffect } from 'react';
+import { globalState, setGlobalState } from '@/store/global.rune';
 
 const useGlobalState = (key: string, value?: any) => {
-  if (value !== undefined && store.getState()[key] === undefined) {
-    store.setState({ [key]: value });
-  }
+  const stored = globalState[key];
 
-  return [store(state => state[key]), (value: any) => store.setState({ [key]: value })];
+  // The first value of a key was stored while rendering. Shared state cannot be written then, so
+  // it is stored once the component is shown, and this render shows it already.
+  useEffect(() => {
+    if (value !== undefined && globalState[key] === undefined) {
+      setGlobalState(key, value);
+    }
+  }, [key, value]);
+
+  return [stored === undefined ? value : stored, (value: any) => setGlobalState(key, value)];
 };
 
 export { useGlobalState };

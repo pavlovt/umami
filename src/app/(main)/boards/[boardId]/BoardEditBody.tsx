@@ -1,5 +1,4 @@
 import { Box, Button, Icon, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
-import { produce } from 'immer';
 import { Fragment, useEffect, useRef } from 'react';
 import { Group, type GroupImperativeHandle, Panel, Separator } from 'react-resizable-panels';
 import { v4 as uuid } from 'uuid';
@@ -10,7 +9,7 @@ import { BoardEditRow } from './BoardEditRow';
 import { BUTTON_ROW_HEIGHT, MAX_ROW_HEIGHT, MIN_ROW_HEIGHT } from './boardConstants';
 
 export function BoardEditBody({ requiresBoardWebsite = true }: { requiresBoardWebsite?: boolean }) {
-  const { board, updateBoard, registerLayoutGetter } = useBoard();
+  const { board, changeParameters, registerLayoutGetter } = useBoard();
   const rowGroupRef = useRef<GroupImperativeHandle>(null);
   const columnGroupRefs = useRef<Map<string, GroupImperativeHandle>>(new Map());
 
@@ -51,55 +50,47 @@ export function BoardEditBody({ requiresBoardWebsite = true }: { requiresBoardWe
   };
 
   const handle = () => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        if (!draft.rows) {
-          draft.rows = [];
-        }
-        draft.rows.push({ id: uuid(), columns: [{ id: uuid(), component: null }] });
-      }),
+    changeParameters(draft => {
+      if (!draft.rows) {
+        draft.rows = [];
+      }
+      draft.rows.push({ id: uuid(), columns: [{ id: uuid(), component: null }] });
     });
   };
 
   const handleRemoveRow = (id: string) => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        if (!draft.rows) {
-          return;
-        }
+    changeParameters(draft => {
+      if (!draft.rows) {
+        return;
+      }
 
-        draft.rows = draft.rows.filter(row => row?.id !== id);
-      }),
+      draft.rows = draft.rows.filter(row => row?.id !== id);
     });
   };
 
   const handleMoveRowUp = (id: string) => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        if (!draft.rows) return;
+    changeParameters(draft => {
+      if (!draft.rows) return;
 
-        const index = draft.rows.findIndex(row => row.id === id);
-        if (index > 0) {
-          const temp = draft.rows[index - 1];
-          draft.rows[index - 1] = draft.rows[index];
-          draft.rows[index] = temp;
-        }
-      }),
+      const index = draft.rows.findIndex(row => row.id === id);
+      if (index > 0) {
+        const temp = draft.rows[index - 1];
+        draft.rows[index - 1] = draft.rows[index];
+        draft.rows[index] = temp;
+      }
     });
   };
 
   const handleMoveRowDown = (id: string) => {
-    updateBoard({
-      parameters: produce(board.parameters, draft => {
-        if (!draft.rows) return;
+    changeParameters(draft => {
+      if (!draft.rows) return;
 
-        const index = draft.rows.findIndex(row => row.id === id);
-        if (index < draft.rows.length - 1) {
-          const temp = draft.rows[index + 1];
-          draft.rows[index + 1] = draft.rows[index];
-          draft.rows[index] = temp;
-        }
-      }),
+      const index = draft.rows.findIndex(row => row.id === id);
+      if (index < draft.rows.length - 1) {
+        const temp = draft.rows[index + 1];
+        draft.rows[index + 1] = draft.rows[index];
+        draft.rows[index] = temp;
+      }
     });
   };
 

@@ -103,7 +103,6 @@
     "dotenv": "^18.0.10",
     "esbuild": "^0.28.2",
     "flags": "^4.4.0",
-    "immer": "^11.2.10",
     "ipaddr.js": "^2.5.0",
     "is-ci": "^4.1.0",
     "is-docker": "^4.0.0",
@@ -140,8 +139,7 @@
     "torioki": "0.31.1",
     "ua-parser-js": "^2.0.10",
     "uuid": "^14.0.3",
-    "zod": "^4.6.6",
-    "zustand": "^5.1.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",

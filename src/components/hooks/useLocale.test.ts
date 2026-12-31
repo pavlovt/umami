@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_TIME_FORMAT, TIME_FORMATS } from '@/lib/constants';
 import { httpGet } from '@/lib/fetch';
-import { setLocale, setTimeFormat } from '@/store/app';
+import { setLocale, setTimeFormat } from '@/store/app.rune';
 import enUS from '../../../public/intl/messages/en-US.json';
 import { useLocale } from './useLocale';
 

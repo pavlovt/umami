@@ -4,9 +4,7 @@ import { getClientAuthToken } from '@/lib/client';
 import { httpGet } from '@/lib/fetch';
 import { useApi } from './useApi';
 
-vi.mock('@/store/app', () => ({
-  useApp: (selector: (state: object) => unknown) => selector({}),
-}));
+vi.mock('@/store/app.rune', () => ({ app: {} }));
 vi.mock('@/lib/client', () => ({ getClientAuthToken: vi.fn() }));
 vi.mock('@/lib/fetch', () => ({
   httpGet: vi.fn(async () => ({ ok: true, data: {} })),

@@ -1,6 +1,7 @@
 'use client';
+import { $state } from '@re-runes/react';
 import { Loading, useToast } from '@umami/react-zen';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuid } from 'uuid';
 import { BoardContext, type LayoutGetter } from '@/app/(main)/boards/BoardProvider';
 import { getComponentDefinition } from '@/app/(main)/boards/boardComponentRegistry';
@@ -53,7 +54,8 @@ export function DashboardProvider({
   const { touch } = useModified();
   const { toast } = useToast();
   const { t, labels, messages } = useMessages();
-  const [board, setBoard] = useState<Partial<Board>>(data ?? createDefaultBoard());
+  // The board being edited. Handlers read and change it as it is now; a render gets a snapshot.
+  const state = $state<{ board: Partial<Board> }>({ board: data ?? createDefaultBoard() });
   const layoutGetterRef = useRef<LayoutGetter | null>(null);
 
   const registerLayoutGetter = useCallback((getter: LayoutGetter) => {
@@ -62,10 +64,10 @@ export function DashboardProvider({
 
   useEffect(() => {
     if (data) {
-      setBoard({
+      state.board = {
         ...data,
         parameters: sanitizeBoardParameters(data.parameters),
-      });
+      };
     }
   }, [data]);
 
@@ -76,10 +78,15 @@ export function DashboardProvider({
   });
 
   const updateBoard = useCallback((data: Partial<Board>) => {
-    setBoard(current => ({ ...current, ...data }));
+    Object.assign(state.board, data);
+  }, []);
+
+  const changeParameters = useCallback((change: (parameters: BoardParameters) => void) => {
+    change(state.board.parameters);
   }, []);
 
   const saveBoard = useCallback(async () => {
+    const board = $state.snapshot(state.board) as Partial<Board>;
     const dashboardName = t(labels.dashboard);
     const layoutData = layoutGetterRef.current?.();
     const parameters = sanitizeBoardParameters(
@@ -98,7 +105,7 @@ export function DashboardProvider({
     touch('boards');
 
     return result;
-  }, [board, labels.dashboard, messages.saved, mutateAsync, t, toast, touch]);
+  }, [labels.dashboard, messages.saved, mutateAsync, t, toast, touch]);
 
   if (isFetching && isLoading) {
     return <Loading placement="absolute" />;
@@ -106,7 +113,15 @@ export function DashboardProvider({
 
   return (
     <BoardContext.Provider
-      value={{ board, editing, updateBoard, saveBoard, isPending, registerLayoutGetter }}
+      value={{
+        board: state.board,
+        editing,
+        updateBoard,
+        changeParameters,
+        saveBoard,
+        isPending,
+        registerLayoutGetter,
+      }}
     >
       {children}
     </BoardContext.Provider>

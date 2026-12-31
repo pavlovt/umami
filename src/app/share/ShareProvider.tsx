@@ -5,7 +5,7 @@ import { createContext, type ReactNode, useEffect } from 'react';
 import { useShareTokenQuery } from '@/components/hooks';
 import { ENTITY_TYPE } from '@/lib/constants';
 import type { ShareParameters, WhiteLabel } from '@/lib/types';
-import { setShareData, useApp } from '@/store/app';
+import { app, setShareData } from '@/store/app.rune';
 
 export interface ShareData {
   shareId: string;
@@ -22,8 +22,6 @@ export interface ShareData {
 }
 
 export const ShareContext = createContext<ShareData>(null);
-
-const selector = (state: { shareToken: { token?: string } | null }) => state.shareToken;
 
 const ALL_SECTION_IDS = [
   'overview',
@@ -58,7 +56,7 @@ export function ShareProvider({ slug, children }: { slug: string; children: Reac
   const { share, isLoading, isFetching } = useShareTokenQuery(slug);
   const router = useRouter();
   const pathname = usePathname();
-  const shareToken = useApp(selector);
+  const shareToken = app.shareToken;
   const path = getSharePath(pathname);
   const isWebsiteShare = share?.shareType === ENTITY_TYPE.website;
   const isShareReady = !!share?.token && shareToken?.token === share.token;

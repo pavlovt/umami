@@ -1,12 +1,10 @@
-import { setUser, useApp } from '@/store/app';
+import { app, setUser } from '@/store/app.rune';
 import { useApi } from '../useApi';
-
-const selector = (state: { user: any }) => state.user;
 
 export function useLoginQuery() {
   'use no memo';
   const { post, useQuery } = useApi();
-  const user = useApp(selector);
+  const user = app.user;
 
   const query = useQuery({
     queryKey: ['login'],

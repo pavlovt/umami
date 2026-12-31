@@ -1,5 +1,5 @@
 import { DEFAULT_SUBSCRIPTION, type Subscription } from '@/lib/subscription';
-import { useApp } from '@/store/app';
+import { app } from '@/store/app.rune';
 import { useApi } from './useApi';
 import { useConfig } from './useConfig';
 
@@ -15,7 +15,7 @@ export type FeatureName = keyof typeof FEATURES;
 
 export function useSubscription(teamId?: string | null) {
   'use no memo';
-  const userId = useApp(state => state.user?.id);
+  const userId = app.user?.id;
   const config = useConfig();
   const { get, useQuery } = useApi();
   const cloudMode = config?.cloudMode || false;

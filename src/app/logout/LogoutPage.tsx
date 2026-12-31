@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { api } from '@/lib/api.rune';
 import { removeClientAuthToken } from '@/lib/client';
-import { setUser } from '@/store/app';
+import { setUser } from '@/store/app.rune';
 
 async function logout() {
   try {

@@ -5,10 +5,7 @@ import { useApi } from './useApi';
 import { useConfig } from './useConfig';
 import { useSubscription } from './useSubscription';
 
-vi.mock('@/store/app', () => ({
-  useApp: (selector: (state: { user: { id: string } }) => unknown) =>
-    selector({ user: { id: 'user-1' } }),
-}));
+vi.mock('@/store/app.rune', () => ({ app: { user: { id: 'user-1' } } }));
 vi.mock('./useApi', () => ({ useApi: vi.fn() }));
 vi.mock('./useConfig', () => ({ useConfig: vi.fn() }));
 

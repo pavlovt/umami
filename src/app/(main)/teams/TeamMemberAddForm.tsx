@@ -22,6 +22,7 @@ export function TeamMemberAddForm({
   onSave?: () => void;
   onClose?: () => void;
 }) {
+  'use no memo';
   const { t, labels, getErrorMessage } = useMessages();
   const { mutateAsync, error, isPending } = useUpdateQuery(`/teams/${teamId}/users`);
 

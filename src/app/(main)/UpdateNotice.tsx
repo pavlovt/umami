@@ -1,16 +1,18 @@
 import { Alert, AlertTitle, Button, Column, Row } from '@umami/react-zen';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMessages } from '@/components/hooks';
 import { REPO_URL, VERSION_CHECK } from '@/lib/constants';
 import { setItem } from '@/lib/storage';
-import { checkVersion, useVersion } from '@/store/version';
+import { checkVersion, version } from '@/store/version.rune';
 
 export function UpdateNotice({ user, config }) {
   const { t, labels, messages } = useMessages();
-  const { latest, checked, hasUpdate, releaseUrl } = useVersion();
+  const latest = version.latest;
+  const hasUpdate = version.hasUpdate;
+  const releaseUrl = version.releaseUrl;
   const pathname = usePathname();
-  const [dismissed, setDismissed] = useState(checked);
+  const [dismissed, setDismissed] = useState(version.checked);
 
   const allowUpdate =
     process.env.NODE_ENV === 'production' &&
@@ -21,9 +23,9 @@ export function UpdateNotice({ user, config }) {
     !process.env.cloudMode &&
     !dismissed;
 
-  const updateCheck = useCallback(() => {
+  function updateCheck() {
     setItem(VERSION_CHECK, { version: latest, time: Date.now() });
-  }, [latest]);
+  }
 
   function handleViewClick() {
     updateCheck();

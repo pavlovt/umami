@@ -3,7 +3,7 @@ import { LOCALE_CONFIG } from '@/lib/constants';
 import { httpGet } from '@/lib/fetch';
 import { getDateLocale, getTextDirection } from '@/lib/lang';
 import { setItem } from '@/lib/storage';
-import { setLocale, useApp } from '@/store/app';
+import { app, setLocale } from '@/store/app.rune';
 import enUS from '../../../public/intl/messages/en-US.json';
 import { useForceUpdate } from './useForceUpdate';
 
@@ -23,13 +23,9 @@ function withFallback(fallback: Record<string, any>, translated: Record<string, 
   return result;
 }
 
-const selector = (state: { locale: string }) => state.locale;
-const timeFormatSelector = (state: { timeFormat: string }) => state.timeFormat;
-
 export function useLocale() {
-  'use no memo';
-  const locale = useApp(selector);
-  const timeFormat = useApp(timeFormatSelector);
+  const locale = app.locale;
+  const timeFormat = app.timeFormat;
   const forceUpdate = useForceUpdate();
   const dir = getTextDirection(locale);
   const dateLocale = getDateLocale(locale);
