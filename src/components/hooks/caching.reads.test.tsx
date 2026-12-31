@@ -347,3 +347,16 @@ test('R22 an empty list is kept as any other', async () => {
   expect(requests()).toHaveLength(1);
   expect(a.last.data).toEqual([]);
 });
+
+// Port: 2 requests. torioki does not keep an answer above its `maxBodySize` of 2,000,000 characters, and
+// `src/lib/api.rune.ts` does not set another.
+test.fails('R23 a long answer (over 2 million characters, as a replay can be) is kept as any other', async () => {
+  server.data = { n: 1, events: 'x'.repeat(2_100_000) };
+  const a = session('1');
+  const app = await open(<a.Probe />);
+  expect(a.last).toMatchObject({ n: 1, error: undefined });
+  await app.show(null);
+  await app.show(<a.Probe />);
+
+  expect(requests()).toHaveLength(1);
+});
