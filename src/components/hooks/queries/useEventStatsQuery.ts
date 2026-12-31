@@ -1,7 +1,6 @@
-import type { UseQueryOptions } from '@tanstack/react-query';
 import { useDateParameters } from '@/components/hooks/useDateParameters';
-import { useApi } from '../useApi';
 import { useFilterParameters } from '../useFilterParameters';
+import { type ResourceOptions, useResource } from '../useResource';
 
 export interface EventStatsData {
   events: number;
@@ -22,23 +21,17 @@ type EventStatsApiResponse = {
 
 export function useEventStatsQuery(
   { websiteId }: { websiteId: string },
-  options?: UseQueryOptions<EventStatsApiResponse, Error, EventStatsData>,
+  options?: ResourceOptions,
 ) {
-  'use no memo';
-  const { get, useQuery } = useApi();
   const { startAt, endAt } = useDateParameters();
   const filters = useFilterParameters({ includePagination: false });
 
-  return useQuery<EventStatsApiResponse, Error, EventStatsData>({
-    queryKey: ['websites:events:stats', { websiteId, startAt, endAt, ...filters }],
-    queryFn: () =>
-      get(`/websites/${websiteId}/events/stats`, {
-        startAt,
-        endAt,
-        ...filters,
-      }),
-    select: response => response.data,
-    enabled: !!websiteId,
-    ...options,
-  });
+  const result = useResource<EventStatsApiResponse>(
+    `/websites/${websiteId}/events/stats`,
+    { startAt, endAt, ...filters },
+    { enabled: !!websiteId, tags: ['websites:events:stats'], ...options },
+  );
+
+  // What `select` of `useQuery` gave.
+  return { ...result, data: result.data?.data };
 }

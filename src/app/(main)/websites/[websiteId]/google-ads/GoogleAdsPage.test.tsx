@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { httpGet } from '@/lib/fetch';
+import { cloud } from '@/lib/cloud.rune';
 import { getTestRouter } from '@/test/navigation';
 import { render, screen, userEvent, waitFor } from '@/test/render';
 import { GoogleAdsPage } from './GoogleAdsPage';
@@ -19,7 +19,26 @@ const comparison = vi.hoisted(() => ({
   isAllTime: false,
 }));
 
-vi.mock('@/lib/fetch', () => ({ httpGet: vi.fn() }));
+// What Cloud is asked and what it answers: the address without its query, and the query.
+const httpGet = vi.hoisted(() =>
+  vi.fn<(url: string, params: object) => Promise<{ ok: boolean; status: number; data: unknown }>>(),
+);
+
+async function fetchFromCloud(request: Request) {
+  const { origin, pathname, searchParams } = new URL(request.url);
+  const params: Record<string, unknown> = Object.fromEntries(searchParams);
+
+  if (params.limit) {
+    params.limit = Number(params.limit);
+  }
+
+  const { status, data } = await httpGet(`${origin}${pathname}`, params);
+
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+}
 vi.mock('@/components/hooks', async importOriginal => ({
   ...(await importOriginal<typeof import('@/components/hooks')>()),
   useWebsite: () => ({ teamId: null }),
@@ -91,7 +110,7 @@ function row(overrides = {}) {
 
 /** Rows by dimension for the selected range; `previous` holds the comparison period's days. */
 function respondWith(byDimension: Record<string, unknown[]>, currencyCode: string | null = 'EUR') {
-  vi.mocked(httpGet).mockImplementation(async (url, params) => {
+  httpGet.mockImplementation(async (url, params) => {
     if (String(url).endsWith('/api/integrations/ads/connections')) {
       return { ok: true, status: 200, data: ads.connections };
     }
@@ -108,15 +127,17 @@ function respondWith(byDimension: Record<string, unknown[]>, currencyCode: strin
 }
 
 function failWith(code: string, status: number) {
-  vi.mocked(httpGet).mockResolvedValue({
+  httpGet.mockResolvedValue({
     ok: false,
     status,
     data: { error: { code, status, message: 'Upstream message' } },
   });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
+  vi.stubGlobal('fetch', fetchFromCloud);
+  await cloud.invalidate();
   ads.connections = [{ ...ACCOUNT, id: 'conn-1', name: 'Umami', accountId: '1234567890' }];
   subscription.current = { cloudMode: true, isLoading: false, hasFeature: () => true };
   dateRange.startDate = new Date('2026-01-01T00:00:00');
@@ -609,8 +630,8 @@ test('falls back from a chosen ad account that was disconnected after the list w
     { ...ACCOUNT, id: 'conn-1', name: 'Umami', accountId: '1234567890' },
   ];
   respondWith({ date: [] });
-  const report = vi.mocked(httpGet).getMockImplementation();
-  vi.mocked(httpGet).mockImplementation(async (url, params) =>
+  const report = httpGet.getMockImplementation();
+  httpGet.mockImplementation(async (url, params) =>
     (params as { connectionId?: string })?.connectionId === 'conn-2'
       ? { ok: false, status: 404, data: { error: { code: 'not_connected', status: 404 } } }
       : report?.(url, params),
@@ -626,6 +647,6 @@ test('falls back from a chosen ad account that was disconnected after the list w
     ),
   );
   // The list is read again so the dropdown stops offering the disconnected account.
-  await waitFor(() => expect(vi.mocked(httpGet).mock.calls.filter(isListRequest)).toHaveLength(2));
+  await waitFor(() => expect(httpGet.mock.calls.filter(isListRequest)).toHaveLength(2));
   expect(screen.queryByText('Connect an ad account')).not.toBeInTheDocument();
 });

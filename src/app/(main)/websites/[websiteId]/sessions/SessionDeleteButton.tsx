@@ -1,5 +1,4 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import { ConfirmationForm } from '@/components/common/ConfirmationForm';
 import { useMessages } from '@/components/hooks';
 import { useDeleteAction } from '@/components/hooks/queries/useDeleteAction';
@@ -7,14 +6,15 @@ import { Trash } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
 import { api } from '@/lib/api.rune';
 
-const invalidationKeys = [
-  ['sessions:stats'],
-  ['websites:stats'],
-  ['websites:events'],
-  ['websites:events:stats'],
-  ['websites:revenue:chart'],
-  ['websites:revenue:metrics'],
-  ['realtime'],
+// The hooks that show what a session is counted in have the name as a tag.
+const invalidationTags = [
+  'sessions:stats',
+  'websites:stats',
+  'websites:events',
+  'websites:events:stats',
+  'websites:revenue:chart',
+  'websites:revenue:metrics',
+  'realtime',
 ];
 
 export function SessionDeleteButton({
@@ -26,7 +26,6 @@ export function SessionDeleteButton({
   sessionId: string;
   onSave?: () => void;
 }) {
-  const queryClient = useQueryClient();
   const { t, labels, messages, getErrorMessage } = useMessages();
   const { mutateAsync, isPending, error, touch } = useDeleteAction(
     `/websites/${websiteId}/sessions/${sessionId}`,
@@ -39,11 +38,7 @@ export function SessionDeleteButton({
         touch('replays');
         touch('revenue-sessions');
 
-        await Promise.all([
-          ...invalidationKeys.map(queryKey => queryClient.invalidateQueries({ queryKey })),
-          // The hooks of these keys that are on torioki have the key as a tag.
-          api.invalidate({ tags: invalidationKeys.map(([key]) => key) }),
-        ]);
+        await api.invalidate({ tags: invalidationTags });
 
         onSave?.();
         close();

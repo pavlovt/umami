@@ -3,12 +3,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api } from '@/lib/api.rune';
 import { AUTH_TOKEN } from '@/lib/constants';
 import { buildPath } from '@/lib/url';
+import { setUser } from '@/store/app.rune';
 import { touch } from '@/store/modified.rune';
 import { render, screen, waitFor } from '@/test/render';
 import { useDeleteAction } from './queries/useDeleteAction';
 import { useUpdateAction } from './queries/useUpdateAction';
+import { ConfigContext } from './useConfig';
 import { usePagedResource } from './usePagedResource';
 import { type ResourceOptions, useResource } from './useResource';
+import { useSubscription } from './useSubscription';
 
 // What the data hooks on torioki have to keep of `useApi().useQuery` and the QueryClient of the app
 // (`MIGRATION.md`, "U3: the pattern"). Each test has paths of its own: the client is one for the file.
@@ -315,4 +318,54 @@ test('refetchOnFocus asks again for a stale answer when the tab is shown again, 
   expect(count('/t20/stale')).toBe(2);
   expect(count('/t20/fresh')).toBe(1);
   expect(count('/t20/off')).toBe(1);
+});
+
+function PlaceholderProbe({ path }: { path: string }) {
+  const { data, isPlaceholderData } = useResource<{ id: string }>(path, null, {
+    keepPrevious: true,
+    placeholder: true,
+    tags: ['t-placeholder'],
+  });
+  seen.push(`${path.split('/').pop()}:${data?.id ?? '-'}:${isPlaceholderData}`);
+
+  return <p data-test="probe">{data ? data.id : 'none'}</p>;
+}
+
+test('placeholder says that what is shown is the answer of the address before', async () => {
+  const view = render(<PlaceholderProbe path="/t-ph/a" />);
+  await waitFor(() => expect(shown()).toBe('a'));
+  expect(seen).not.toContain('a:a:true');
+
+  view.rerender(<PlaceholderProbe path="/t-ph/b" />);
+  await waitFor(() => expect(shown()).toBe('b'));
+
+  expect(seen).toContain('b:a:true');
+  expect(seen).not.toContain('b:a:false');
+  expect(seen.at(-1)).toBe('b:b:false');
+});
+
+function FocusProbe() {
+  const { isLoading } = useSubscription('team-focus');
+
+  return <p>{String(isLoading)}</p>;
+}
+
+test('the subscription is asked again when the tab is shown, though the answer is fresh', async () => {
+  setUser({ id: 'user-1' });
+  render(
+    <ConfigContext.Provider value={{ cloudMode: true } as any}>
+      <FocusProbe />
+      <FocusProbe />
+    </ConfigContext.Provider>,
+  );
+  await waitFor(() => expect(requests()).toHaveLength(1));
+  await wait();
+
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await wait();
+
+  expect(requests()).toEqual(Array(2).fill('/auth/subscription?teamId=team-focus'));
+  setUser(null as any);
 });

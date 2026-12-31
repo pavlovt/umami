@@ -1,5 +1,5 @@
 import { $effect, $state, useFactory } from '@re-runes/react';
-import { type ApiError, api, resource } from '@/lib/api.rune';
+import { type ApiError, api, query, resource } from '@/lib/api.rune';
 import { buildPath } from '@/lib/url';
 
 /** For how long an answer is shown without asking again: the `staleTime` the QueryClient had. */
@@ -15,6 +15,13 @@ export interface ResourceOptions {
   /** As `refetchOnWindowFocus: true` with `refetchOnReconnect: true`: torioki has one option for both. */
   refetchOnFocus?: boolean;
   staleTime?: number;
+  /** The `resource` of another client than the API's, such as `cloudResource`. Read once. */
+  client?: typeof resource;
+  /**
+   * Gives `isPlaceholderData`, as `useQuery` did with `keepPreviousData`. A `resource` does not say
+   * whether what it shows is old, so this one is a `query` of torioki (finding U-18). Read once.
+   */
+  placeholder?: boolean;
   /** The keys of `touch(key)` that make this answer old. */
   tags?: string[];
 }
@@ -35,7 +42,10 @@ export function useResource<T = any>(
     refetchInterval,
     refetchOnFocus = false,
     staleTime = STALE_TIME,
+    placeholder = false,
   } = options;
+  // Not a default in the pattern above: re-runes writes the import as a call (finding U-6).
+  const client = options.client ?? resource;
   // The query string is written by the app's own function, as `get` of `useApi` wrote it (finding U-3).
   const url = buildPath(path, params ?? {});
   const tags = options.tags ?? [];
@@ -52,7 +62,9 @@ export function useResource<T = any>(
   });
 
   const made = useFactory(() =>
-    resource<T>(() => source.call, { when: () => source.enabled, keepPrevious, refetchOnFocus }),
+    placeholder
+      ? query<T>(() => (source.enabled ? source.call : null), { keepPrevious, refetchOnFocus })
+      : client<T>(() => source.call, { when: () => source.enabled, keepPrevious, refetchOnFocus }),
   );
 
   // `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh
@@ -77,8 +89,16 @@ export function useResource<T = any>(
   const data = behind && !keepPrevious ? undefined : (made.current as T | undefined);
   const isFetching = enabled && (behind || made.loading);
 
+  // `stale` is also true for an answer that is only old by its time, so it counts while one is asked.
+  const isPlaceholderData =
+    placeholder &&
+    data !== undefined &&
+    isFetching &&
+    (behind || !!(made as { stale?: boolean }).stale);
+
   return {
     data,
+    isPlaceholderData,
     error: behind ? null : ((made.error ?? null) as ApiError | null),
     isFetching,
     isLoading: isFetching && data === undefined,

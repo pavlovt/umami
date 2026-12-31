@@ -1,20 +1,20 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { DEFAULT_SUBSCRIPTION, type Subscription } from '@/lib/subscription';
-import { useApi } from './useApi';
 import { useConfig } from './useConfig';
+import { useResource } from './useResource';
 import { useSubscription } from './useSubscription';
 
 vi.mock('@/store/app.rune', () => ({ app: { user: { id: 'user-1' } } }));
-vi.mock('./useApi', () => ({ useApi: vi.fn() }));
+vi.mock('./useResource', () => ({ useResource: vi.fn() }));
 vi.mock('./useConfig', () => ({ useConfig: vi.fn() }));
 
 function setup({ cloudMode, plan }: { cloudMode: boolean; plan: Partial<Subscription> }) {
   vi.mocked(useConfig).mockReturnValue({ cloudMode } as ReturnType<typeof useConfig>);
-  vi.mocked(useApi).mockReturnValue({
-    get: vi.fn(),
-    useQuery: () => ({ data: { ...DEFAULT_SUBSCRIPTION, ...plan }, isLoading: false }),
-  } as unknown as ReturnType<typeof useApi>);
+  vi.mocked(useResource).mockReturnValue({
+    data: { ...DEFAULT_SUBSCRIPTION, ...plan },
+    isLoading: false,
+  } as ReturnType<typeof useResource>);
 
   return renderHook(() => useSubscription()).result.current;
 }

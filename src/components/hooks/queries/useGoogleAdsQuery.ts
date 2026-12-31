@@ -1,7 +1,7 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { httpGet } from '@/lib/fetch';
+import { cloudResource } from '@/lib/cloud.rune';
 import { useNavigation } from '../useNavigation';
+import { useResource } from '../useResource';
 
 export type GoogleAdsDimension =
   | 'search_term'
@@ -91,35 +91,24 @@ export function useGoogleAdsQuery(
   const start = format(startDate, 'yyyy-MM-dd');
   const end = format(endDate, 'yyyy-MM-dd');
 
-  return useQuery<GoogleAdsData, GoogleAdsQueryError>({
-    queryKey: [
-      'google-ads',
-      { websiteId, connectionId, start, end, dimension, limit, campaignId, adGroupId },
-    ],
-    queryFn: async () => {
-      const res = await httpGet(getQueryUrl(), {
-        websiteId,
-        startDate: start,
-        endDate: end,
-        dimension,
-        limit,
-        ...(connectionId && { connectionId }),
-        ...(campaignId && { campaignId }),
-        ...(adGroupId && { adGroupId }),
-      });
-
-      if (!res.ok) {
-        const { message, code, status } = res.data?.error || {};
-
-        throw Object.assign(new Error(message), { code, status: status ?? res.status });
-      }
-
-      return res.data;
+  // Errors such as a missing connection are not transient: torioki does not retry unless told.
+  return useResource<GoogleAdsData>(
+    getQueryUrl(),
+    {
+      websiteId,
+      startDate: start,
+      endDate: end,
+      dimension,
+      limit,
+      ...(connectionId && { connectionId }),
+      ...(campaignId && { campaignId }),
+      ...(adGroupId && { adGroupId }),
     },
-    enabled: !!websiteId && (options?.enabled ?? true),
-    placeholderData: keepPreviousData,
-    // Errors such as a missing connection are not transient; do not hammer Google on retry.
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
+    {
+      client: cloudResource,
+      enabled: !!websiteId && (options?.enabled ?? true),
+      keepPrevious: true,
+      staleTime: 5 * 60 * 1000,
+    },
+  );
 }

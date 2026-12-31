@@ -1,7 +1,7 @@
 import { Button, Column, ListItem, Loading, Row, Select, Text, TextField } from '@umami/react-zen';
 import { useEffect, useMemo, useState } from 'react';
-import { useApi, useEventDataPropertiesQuery, useMessages } from '@/components/hooks';
-import { useModified } from '@/components/hooks/useModified';
+import { useEventDataPropertiesQuery, useMessages } from '@/components/hooks';
+import { useResource } from '@/components/hooks/useResource';
 import { LinkSelect } from '@/components/input/LinkSelect';
 import { PixelSelect } from '@/components/input/PixelSelect';
 import { WebsiteSelect } from '@/components/input/WebsiteSelect';
@@ -52,7 +52,6 @@ export function BoardComponentSelect({
 }) {
   'use no memo';
   const { t, labels, messages } = useMessages();
-  const { get, useQuery } = useApi();
   const initialEntity = getComponentEntity(initialConfig);
   const [selectedDef, setSelectedDef] = useState<ComponentDefinition | null>(null);
   const [configValues, setConfigValues] = useState<Record<string, any>>({});
@@ -172,36 +171,24 @@ export function BoardComponentSelect({
   const reportFields = selectedDef?.configFields?.filter(
     field => field.type === 'report' && field.reportType,
   );
-  const { modified: funnelsModified } = useModified('websites:funnels');
-  const { modified: goalsModified } = useModified('websites:goals');
-  const { data: reportOptionsData, isLoading: isLoadingReportOptions } = useQuery({
-    queryKey: [
-      'board-component-report-options',
-      funnelsModified,
-      goalsModified,
-      {
-        websiteId: resolvedEntityId,
-        reportTypes: reportFields?.map(field => field.reportType).join(','),
-      },
-    ],
-    queryFn: async () => {
-      const types = [...new Set(reportFields?.map(field => field.reportType).filter(Boolean))];
-
-      const entries = await Promise.all(
-        types.map(async type => {
-          const response = await get(`/websites/${resolvedEntityId}/${type}s`, {
-            pageSize: 1000,
-          });
-
-          return [type, response.data] as const;
-        }),
-      );
-
-      return Object.fromEntries(entries);
-    },
-    enabled: !!resolvedEntityId && !!reportFields?.length,
-  });
-  const reportOptionsByType = reportOptionsData ?? {};
+  // One query asked for each type that the fields name; the registry has these two (finding U-20).
+  const needsGoals = !!reportFields?.some(field => field.reportType === 'goal');
+  const needsFunnels = !!reportFields?.some(field => field.reportType === 'funnel');
+  const goalReports = useResource(
+    `/websites/${resolvedEntityId}/goals`,
+    { pageSize: 1000 },
+    { enabled: !!resolvedEntityId && needsGoals, tags: ['websites:goals'] },
+  );
+  const funnelReports = useResource(
+    `/websites/${resolvedEntityId}/funnels`,
+    { pageSize: 1000 },
+    { enabled: !!resolvedEntityId && needsFunnels, tags: ['websites:funnels'] },
+  );
+  const reportOptionsByType: Record<string, any> = {
+    goal: goalReports.data?.data,
+    funnel: funnelReports.data?.data,
+  };
+  const isLoadingReportOptions = goalReports.isLoading || funnelReports.isLoading;
   const hasEventFields = !!selectedDef?.configFields?.some(
     field => field.type === 'event' || field.type === 'eventProperty',
   );

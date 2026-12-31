@@ -1,5 +1,4 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Button, Column, Heading, Loading, Tab, TabList, TabPanel, Tabs } from '@umami/react-zen';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { useTranslations } from 'next-intl';
@@ -23,6 +22,7 @@ import {
 import { Megaphone } from '@/components/icons';
 import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricsBar } from '@/components/metrics/MetricsBar';
+import { cloud } from '@/lib/cloud.rune';
 import { AdsConnectionSelect } from './AdsConnectionSelect';
 import {
   formatMetric,
@@ -96,7 +96,6 @@ function UpgradePlaceholder() {
 function GoogleAdsReport({ websiteId }: { websiteId: string }) {
   'use no memo';
   const t = useTranslations('ads');
-  const queryClient = useQueryClient();
   const {
     router,
     query: { connection },
@@ -158,7 +157,7 @@ function GoogleAdsReport({ websiteId }: { websiteId: string }) {
   const isChosenGone = !!connection && daily.error?.code === 'not_connected';
   useEffect(() => {
     if (isChosenGone) {
-      queryClient.invalidateQueries({ queryKey: ['ads-connections', { websiteId }] });
+      void cloud.invalidate({ tags: [`ads-connections:${websiteId}`] });
       router.replace(updateParams({ connection: undefined }));
     }
   }, [isChosenGone]);
