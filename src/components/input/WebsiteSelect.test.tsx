@@ -1,20 +1,11 @@
-import { beforeEach, expect, test, vi } from 'vitest';
-import { buildPath } from '@/lib/url';
-import { render } from '@/test/render';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { render, waitFor } from '@/test/render';
 import { WebsiteSelect } from './WebsiteSelect';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), query: vi.fn() }));
+// The list is asked for through the client of the API (`useUserWebsitesQuery` is on torioki), so the
+// request is read where it leaves: at `fetch`.
+const fetchMock = vi.fn(async (_request: Request) => Response.json({ data: [] }));
 
-vi.mock('@/components/hooks/useApi', () => ({
-  useApi: () => ({
-    get: mocks.get,
-    useQuery: (options: unknown) => {
-      mocks.query(options);
-      return { data: undefined, isLoading: false };
-    },
-  }),
-}));
-vi.mock('@/components/hooks/useModified', () => ({ useModified: () => ({ modified: 0 }) }));
 vi.mock('@/components/hooks/useNavigation', () => ({ useNavigation: () => ({ query: {} }) }));
 vi.mock('@/components/hooks', async () => {
   const { useUserWebsitesQuery } = await import('@/components/hooks/queries/useUserWebsitesQuery');
@@ -32,15 +23,18 @@ vi.mock('@/components/hooks', async () => {
 });
 
 beforeEach(() => {
-  mocks.get.mockReset();
-  mocks.query.mockReset();
+  fetchMock.mockClear();
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 async function requestedPath() {
-  await mocks.query.mock.lastCall[0].queryFn();
-  const [url, params] = mocks.get.mock.lastCall;
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
-  return buildPath(url, params);
+  return fetchMock.mock.lastCall[0].url.replace(`${window.location.origin}/api`, '');
 }
 
 test('requests team websites when includeTeams is true', async () => {

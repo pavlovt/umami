@@ -1,5 +1,5 @@
 import { TypeConfirmationForm } from '@/components/common/TypeConfirmationForm';
-import { useDeleteQuery, useMessages } from '@/components/hooks';
+import { useDeleteAction, useMessages } from '@/components/hooks';
 
 const CONFIRM_VALUE = 'DELETE';
 
@@ -13,7 +13,7 @@ export function WebsiteDeleteForm({
   onClose?: () => void;
 }) {
   const { t, labels } = useMessages();
-  const { mutateAsync, isPending, error, touch } = useDeleteQuery(`/websites/${websiteId}`);
+  const { mutateAsync, isPending, error, touch } = useDeleteAction(`/websites/${websiteId}`);
 
   const handleConfirm = async () => {
     await mutateAsync(null, {

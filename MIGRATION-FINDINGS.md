@@ -16,6 +16,10 @@ works, but the code got worse, or the docs led the wrong way).
 | U-8 | cannot replace | re-runes | no (the app store does not use `persisted`) | `persisted` always follows what another tab stores; it also writes late, and not at all for an equal value |
 | U-9 | rough | re-runes | no | Shared state cannot be written while rendering, so a hook that stores its first value in render has no direct port |
 | U-10 | rough | re-runes | no | Nothing takes a change back: where `produce` of immer changed all or nothing, a change that throws halfway stays half made |
+| U-11 | cannot replace | re-runes, torioki | no (one helper works around it) | A resource of a component cannot follow a prop or a value of a hook: a `$derived` of a prop in its source keeps the first value, silently |
+| U-12 | bug | torioki, re-runes | no | A bound `resource` has no `refetchInterval`, and its `refetch()` asks for nothing while the answer is fresh by the `staleTime` of the call |
+| U-13 | rough | torioki | no | `run` of an action never rejects, and gives `undefined` for a failure |
+| U-14 | rough | torioki | no (a DELETE drops nothing) | A page that deletes what it shows asks for it again; a resource has no `stop()` |
 
 No finding about re-runes in U1 (U-5 to U-10 are of U2): `withReRunes`, the ESLint plugin and the Vite plugin for Vitest worked as their
 pages say.
@@ -69,6 +73,9 @@ pages say.
 - **Test:** none yet.
 - **Done:** left. U3 has to look at each call that gives a list, a number that may be `NaN`, an object or a date,
   and write the value as text where it finds one (`ids.join(',')`, as `useWebsiteListChartsQuery` already does).
+- **U3:** `useResource` does not give torioki a `query` at all: it writes the address with `buildPath` of the app, so
+  every GET that goes through it has the query string of before. Test: `useResource.test.tsx`, "it asks for what
+  get(path, params) of useApi asked for". A call written by hand with `query` still has the difference.
 
 ## U-4: a path as `baseURL` outside a browser fails with a bare `Invalid URL` (rough)
 
@@ -143,7 +150,8 @@ pages say.
   `.module.css`, rendered in Vitest with jsdom.
 - **Test:** `src/app/(main)/websites/[websiteId]/(reports)/journeys/Journey.test.tsx`, "sorts nodes in each step
   column ...": fails.
-- **Done:** left failing, not worked around.
+- **Done:** not worked around. Since U3 the test is `test.fails`, with a comment that names this finding, so the
+  suite is green and reports when the failure is over.
 
 ## U-8: `persisted` always follows other tabs, and writes late (cannot replace)
 
@@ -193,3 +201,61 @@ pages say.
 - **Smallest input:** `try { user.id = 'b'; user.rows[5].n = 2; } catch {}` leaves `user.id === 'b'`.
 - **Test:** none.
 - **Done:** left; the functions are the ones of before, run on the state.
+
+## U-11: a resource of a component cannot follow a prop or a value of a hook (cannot replace)
+
+- **Library:** re-runes (`useFactory`, `$derived`), with the bound `resource` of torioki. **App file:**
+  `src/components/hooks/useResource.ts`; it is under every data hook.
+- **What happened:** the data hooks of the app get what they ask for from props and from hooks of Next and of the
+  app (`websiteId`, the date range, the filters and the page of the URL). A source follows state.
+  1. `const call = $derived(id ? { url: \`/things/${id}\` } : null)` in a hook, and
+     `useFactory(() => resource(() => call))`: the component renders with another `id`, and the resource goes on
+     showing the first one. No request, no warning. The same for `when: () => on` with `const on = $derived(enabled)`.
+  2. A write to `$state` of the component while it renders (`source.call = next`) throws "this value is a read-only snapshot".
+  3. The docs (`use-factory.md`, "The function runs once"; `re-runes.md` of torioki, "Where to make a query") say: give the
+     component a `key`, or keep the value in `$state`. A custom hook cannot give its caller a `key`.
+- **Smallest input:** `function useThing(id: string) { const call = $derived({ url: \`/things/${id}\` }); const thing =
+  useFactory(() => resource(() => call)); return thing.current; }`, rendered with `id="a"` and then `id="b"`: one request, for `a`.
+- **Test:** `useResource.test.tsx`, "other values ask for the other address, nothing of the one before is shown under them ..."
+  (passes with the helper). The three cases above were measured with a test that was not kept.
+- **Done:** worked around in the one helper. `useResource` keeps the call in `$state` and writes it in `$effect.pre`, so the
+  resource hears of new values one render late. In that render the helper gives no data (or the data before, with
+  `keepPrevious`) and `isFetching`. The cost: one more render for each change, and `isFetching` is `true` for at least
+  one render also when the answer is fresh, where TanStack Query gave the data at once; whether a spinner is painted for
+  that render was not measured. What would make it plain: a hook of the binding that takes the call as a value of the
+  render, as `useQuery(api, source, options)` of `torioki/react` does (it was not used: the step asks for the bound `resource`),
+  or deps for `useFactory`.
+
+## U-12: no `refetchInterval` for a resource, and `refetch()` asks for nothing while the answer is fresh (bug)
+
+- **Library:** torioki (the bound `resource`), re-runes. **App file:** `useResource.ts`, for `useRealtimeQuery`.
+- **What happened:** `refetchInterval` is an option of `query`, not of `resource` (`resource.md`: "a timer in an `$effect` that
+  calls `refetch()`"). With that timer and `cache: { staleTime: 60_000 }` in the call, as `re-runes.md` of torioki asks for,
+  `refetch()` sent nothing: 1 request in 2 s with a timer of 50 ms. `resource.md` says of `refetch()`: "Fetches again for the
+  source as it is now". Measured through the helper, not reduced to a script.
+- **Smallest input:** `const r = resource(() => ({ url: '/a', cache: { staleTime: 60_000 } }))`, read by a component, then `r.refetch()`.
+- **Test:** `useResource.test.tsx`, "refetchInterval asks again by itself, also while the answer is fresh" (it failed with `refetch()`).
+- **Done:** worked around: the timer calls `api.invalidate({ exact: path })`, and every resource that shows the answer asks
+  again, with one request. It does not ask while the tab is hidden, as TanStack Query did not. `useResource` gives no `refetch`.
+
+## U-13: `run` of an action never rejects (rough)
+
+- **Library:** torioki. **App files:** `useUpdateAction.ts`, `useDeleteAction.ts`.
+- **What happened:** the forms do `const website = await mutateAsync(data); await onSave?.(website)`: a failure must stop them.
+  `run` resolves with `undefined` for a failure and keeps it in `error`, and `undefined` is also what a write with an empty
+  answer gives. An action has one input and is made once, so the path and the parameters of the render go in with it.
+- **Smallest input:** `const save = action(() => api.post('/fails', {})); await save.run()` gives `undefined`.
+- **Test:** `useResource.test.tsx`, "a failed write rejects with the error of the API ...".
+- **Done:** the helpers read `error` after `run` and throw it. What would make it plain: `run` that says how it ended, as the one of a stream does.
+
+## U-14: a page that deletes what it shows asks for it again (rough)
+
+- **Library:** torioki. **App files:** `useDeleteAction.ts`, `WebsiteDeleteForm.tsx`, `WebsiteProvider.tsx`.
+- **What happened:** in the browser, with `api.delete('/websites/{id}')`: `DELETE /api/websites/{id}`, then `GET /api/websites/{id}`
+  from the provider of the page, before the app leaves the page. The app did not ask that before. `invalidation.md` names the case and
+  says to call `stop()` of the query first; a resource has no `stop()`, and the form does not hold the resource of the provider.
+- **Smallest input:** a component that shows `resource(() => '/things/1')` and calls `api.delete('/things/1')`.
+- **Test:** `useResource.test.tsx`, "a DELETE drops nothing by itself ...".
+- **Done:** `useDeleteAction` sends `invalidates: false`, and `touch` says what is old, as before. A POST keeps the rule of torioki:
+  `POST /api/websites/{id}` and one `GET /api/websites/{id}`, also with the `touch` after it. To decide: whether the deletes
+  should name what they drop (`invalidates: [...]`) when all hooks are ported.

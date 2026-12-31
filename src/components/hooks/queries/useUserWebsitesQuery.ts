@@ -1,31 +1,14 @@
-import type { ReactQueryOptions } from '@/lib/types';
-import { useApi } from '../useApi';
-import { useModified } from '../useModified';
-import { usePagedQuery } from '../usePagedQuery';
+import { usePagedResource } from '../usePagedResource';
+import type { ResourceOptions } from '../useResource';
 
 export function useUserWebsitesQuery(
   { userId, teamId }: { userId?: string; teamId?: string },
   params?: Record<string, any>,
-  options?: ReactQueryOptions,
+  options?: ResourceOptions,
 ) {
-  const { get } = useApi();
-  const { modified } = useModified(`websites`);
-
-  return usePagedQuery({
-    queryKey: ['websites', { userId, teamId, modified, ...params }],
-    queryFn: pageParams => {
-      return get(
-        teamId
-          ? `/teams/${teamId}/websites`
-          : userId
-            ? `/users/${userId}/websites`
-            : '/me/websites',
-        {
-          ...pageParams,
-          ...params,
-        },
-      );
-    },
-    ...options,
-  });
+  return usePagedResource(
+    teamId ? `/teams/${teamId}/websites` : userId ? `/users/${userId}/websites` : '/me/websites',
+    params,
+    { tags: ['websites'], ...options },
+  );
 }

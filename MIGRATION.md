@@ -3,11 +3,12 @@
 ## Status (2026-12-31)
 
 **Done:** G1 to G4 (`MIGRATION-BASELINE.md`, `MIGRATION-INVENTORY.md`, the smoke flows in `migration/smoke/`)
-U1, the way in, and U2, the stores (both below; findings in `MIGRATION-FINDINGS.md`).
+U1, the way in, U2, the stores, and U3, the pattern for data (all below; findings in `MIGRATION-FINDINGS.md`).
 
-**Not started:** U3 to U6, B, R1.
+**Not started:** U4 to U6, B, R1.
 
-**Next step:** U3. One test fails since U2 and is left so (finding U-7). The database is in memory: after `docker compose stop` run migrate
+**Next step:** U4: the other hooks, by "U3: the pattern". Before it, the coordinator decides on findings U-11 and U-14.
+One test is an expected failure since U2 (`test.fails`, finding U-7). The database is in memory: after `docker compose stop` run migrate
 and `seed.mjs` again. The repository is at `C:\work\umami` (an SSD); the old copy on D: is not used.
 
 Branch `re-runes`; `master` stays equal to upstream. Findings are in `MIGRATION-FINDINGS.md`, numbers in
@@ -163,3 +164,116 @@ fails: `Journey.test.tsx`, which U2 did not touch (finding U-7, left so). Not ru
 production build (`SMOKE_PRODUCTION=1`); the update notice (it shows only in a production build), and the rows
 and columns of the board editor by hand: the smoke flow "boards: create, edit and delete" passes, and whether it
 adds or removes a row or a column was not looked at.
+
+## U3: the pattern (done 2026-12-31)
+
+Four query hooks and three forms are on torioki, as the examples. The rest is on TanStack Query, and both work
+in one page. The helpers:
+
+| File | What it is |
+| :--- | :--- |
+| `src/components/hooks/useResource.ts` | `useResource<T>(path, params, options)`: a GET as a bound `resource` of the component. Gives `{ data, isLoading, isFetching, error }`, as `useQuery` did, so the components that read a hook do not change |
+| `src/components/hooks/usePagedResource.ts` | the same with `page, search, orderBy, sortDescending` of the URL before the parameters: what `usePagedQuery` was |
+| `src/components/hooks/queries/useUpdateAction.ts` | a POST as an `action`: what `useUpdateQuery` was (`mutateAsync`, `mutate`, `isPending`, `error`, `touch`, `toast`) |
+| `src/components/hooks/queries/useDeleteAction.ts` | a DELETE as an `action`: what `useDeleteQuery` was |
+| `src/store/modified.rune.ts` | `touch(key)` also drops the answers of torioki that have `key` as a tag |
+
+Tests: `src/components/hooks/useResource.test.tsx` (15), at `fetch`.
+
+**What the QueryClient gave, and where it is now**
+
+| Before | Now |
+| :--- | :--- |
+| `staleTime` 60 s | `useResource` puts `cache: { staleTime: 60_000 }` into each call (`options.staleTime` for another). A bare `api.get` still asks each time |
+| `retry: false` | torioki does not retry unless told |
+| `refetchOnWindowFocus: false` | `refetchOnFocus` of a resource is off |
+| `gcTime` 5 min | the same in torioki, counted from when the answer was stored |
+| one request for many readers | torioki shares the request and the answer by the address |
+| `data`, `isLoading`, `isFetching`, `error` | `current`; `loading` with no data; `loading`; `error` or `null`. An error is the `ApiError` of the client: `message`, `code`, `status` |
+
+**Each kind, before and after**
+
+1. **A plain query** (`useWebsiteQuery`). The key and the `queryFn` become the path. The key of `useModified` becomes a tag.
+
+   ```ts
+   // before
+   const { get, useQuery } = useApi();
+   const { modified } = useModified(`website:${websiteId}`);
+   return useQuery({ queryKey: ['website', { websiteId, modified }], queryFn: () => get(`/websites/${websiteId}`),
+     enabled: !!websiteId, placeholderData: keepPreviousData, ...options });
+   // after
+   return useResource(`/websites/${websiteId}`, null,
+     { enabled: !!websiteId, keepPrevious: true, tags: [`website:${websiteId}`], ...options });
+   ```
+
+2. **Filters and a date range** (`useWebsiteStatsQuery`). The hooks that read the URL stay. The second argument of
+   `get` becomes the second argument of `useResource`, as it is. Nothing of the key is written: the address is the key.
+
+   ```ts
+   return useResource<WebsiteStatsData>(`/websites/${websiteId}/stats`, { compare, startAt, endAt, ...filters },
+     { enabled: !!websiteId, tags: ['websites:stats'], ...options });
+   ```
+
+3. **A list in pages** (`useUserWebsitesQuery`): `usePagedQuery({ queryKey, queryFn: pageParams => get(path, { ...pageParams, ...params }) })`
+   becomes `usePagedResource(path, params, { tags: ['websites'], ...options })`. `DataGrid` takes what either gives.
+
+4. **`refetchInterval`** (`useRealtimeQuery`): the option of the same name of `useResource`.
+
+5. **A write** (`WebsiteAddForm`, `WebsiteEditForm`, `WebsiteDeleteForm`): `useUpdateQuery` becomes `useUpdateAction` and
+   `useDeleteQuery` becomes `useDeleteAction`, with the same arguments. The form does not change: `mutateAsync(data, { onSuccess })`,
+   `touch(...)`, `error`, `isPending` are as before. Leave every `touch` in.
+
+6. **A query that waits** (`enabled`): `enabled` is an option of `useResource`, and the caller's options are spread last, so
+   a caller's `enabled` takes the place of the hook's, as before. While it is `false` nothing is asked and `isLoading` is `false`.
+
+**What makes an answer old, while both are in the app**
+
+| Who writes | Who reads | How it is refreshed |
+| :--- | :--- | :--- |
+| any | a TanStack hook with `modified` in its key | `touch(key)`, as before |
+| any | a hook on torioki | `touch(key)`: the hook has `tags: [key]` |
+| any | a TanStack hook that `queryClient.invalidateQueries` names | that call stays |
+| any | a hook on torioki that `invalidateQueries` named | the hook has the first part of its old key as a tag, and the place that calls `invalidateQueries` also calls `api.invalidate({ tags: [...] })` (`SessionDeleteButton` is the example) |
+| `useUpdateAction` | a hook on torioki at or below the path of the POST, or the list above it | by itself. With a `touch` after it there is still one request |
+| `useDeleteAction` | | nothing by itself (finding U-14): `touch` only, as before |
+
+**Rules for the port of a hook**
+
+- Take out `useApi`, `useModified` and `'use no memo'`. Keep the name, the arguments and what the hook returns.
+- A tag for each key of `useModified` the hook read, and the first part of its `queryKey` if an `invalidateQueries` names it
+  (`MIGRATION-INVENTORY.md`, flag `invalidated`).
+- `placeholderData: keepPreviousData` is `keepPrevious: true`. It is read once, so it cannot depend on the arguments.
+- The type of the options is `ResourceOptions`. The callers pass only `enabled` and `refetchInterval`.
+- A test that mocked `useApi().useQuery` reads the request at `fetch` instead (`WebsiteSelect.test.tsx`).
+
+**Traps**
+
+- **The query string** is written by `buildPath` of the app inside `useResource`, so it is the one of before: a list as
+  `a=1%2C2`, no `NaN`, `null` or `undefined`. Do not give `query` to torioki for a call that was a `get(path, params)` (finding U-3).
+- **A POST without a body**: `api.post(url)` sends none, `post(url)` of `useApi` sent `{}`. `useUpdateAction` always sends an object.
+  For a bare `post(url)` write `api.post(url, {})`.
+- **An empty answer** gives `undefined` where `res.json()` threw.
+- **`run` of an action never rejects.** `mutateAsync` of the two helpers does. Do not call `run` in a form that goes on after it (finding U-13).
+- **A write drops what is below its path**: after `POST /websites/{id}` every answer of `/websites/{id}/...` that is shown is asked for again, which the app did not do.
+- **`select`, `isPlaceholderData`, `refetchOnWindowFocus: true`, `refetchOnMount: false`, a POST as a query** (`useLoginQuery`),
+  and the hooks that ask another server with `httpGet` have no example yet: stop and ask when a hook needs one.
+- **A hook does not make a resource by itself**: `resource(...)` in the body of a hook is made again for each render, and a
+  source does not follow a prop (finding U-11). Go through `useResource`.
+
+**What differs from before**
+
+- After a `touch` a hook without `keepPrevious` keeps its data while it asks again (`isFetching`), where a new key gave no data
+  and `isLoading`. `LoadingPanel` shows its spinner for both.
+- When the values of a hook change, `isFetching` is `true` for at least one render, also when the answer is fresh (finding U-11).
+- `enabled: false` shows what this component's resource kept, not what another component fetched for the same address.
+
+**`'use no memo'`** is out of `useWebsiteQuery`, `useWebsiteStatsQuery` and `useRealtimeQuery`. The new helpers and
+`useUserWebsitesQuery` have none. `next build --turbo` says whether React Compiler takes them (see the checks).
+
+**Checks after U3:** type check 0 errors; `eslint src` clean; `biome lint .` as in the baseline (9 errors, 14 warnings,
+8 infos); tests: 200 files, 1598 pass and 2 are expected failures (findings U-5 and U-7); `next build --turbo` succeeds, so
+React Compiler takes the helpers and the ported hooks at `all_errors` with no `'use no memo'`; the smoke flows pass on the
+dev server (18). In the browser, for the website flow: no warning of re-runes or torioki in the console; after the edit one
+`GET /api/websites/{id}`; after a create, an edit and a delete the list is asked for once each. Not run: the smoke flows on
+the production build; `SessionDeleteButton` by hand (its flow is not in the smoke flows); whether a tab that is hidden
+stops the interval.

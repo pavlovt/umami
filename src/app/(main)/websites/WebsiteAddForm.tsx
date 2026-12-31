@@ -1,5 +1,5 @@
 import { Button, Form, FormField, FormSubmitButton, Row, TextField } from '@umami/react-zen';
-import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useMessages, useUpdateAction } from '@/components/hooks';
 import { DOMAIN_REGEX } from '@/lib/constants';
 
 export function WebsiteAddForm({
@@ -14,7 +14,7 @@ export function WebsiteAddForm({
   closeOnSave?: boolean;
 }) {
   const { t, labels, messages } = useMessages();
-  const { mutateAsync, error, isPending } = useUpdateQuery('/websites', { teamId });
+  const { mutateAsync, error, isPending } = useUpdateAction('/websites', { teamId });
 
   const handleSubmit = async (data: any) => {
     const website = await mutateAsync(data);

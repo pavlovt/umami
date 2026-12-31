@@ -4,6 +4,7 @@ import { ConfirmationForm } from '@/components/common/ConfirmationForm';
 import { useDeleteQuery, useMessages } from '@/components/hooks';
 import { Trash } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
+import { api } from '@/lib/api.rune';
 
 const invalidationKeys = [
   ['sessions:stats'],
@@ -37,9 +38,11 @@ export function SessionDeleteButton({
         touch('replays');
         touch('revenue-sessions');
 
-        await Promise.all(
-          invalidationKeys.map(queryKey => queryClient.invalidateQueries({ queryKey })),
-        );
+        await Promise.all([
+          ...invalidationKeys.map(queryKey => queryClient.invalidateQueries({ queryKey })),
+          // The hooks of these keys that are on torioki have the key as a tag.
+          api.invalidate({ tags: invalidationKeys.map(([key]) => key) }),
+        ]);
 
         onSave?.();
         close();

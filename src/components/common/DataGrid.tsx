@@ -1,4 +1,3 @@
-import type { UseQueryResult } from '@tanstack/react-query';
 import {
   Button,
   Column,
@@ -33,7 +32,8 @@ const DISPLAY_MODE_STORAGE_KEY = 'umami.datagrid.displayMode';
 type DisplayMode = 'table' | 'cards';
 
 export interface DataGridProps {
-  query: UseQueryResult<PageResult<any>, any>;
+  /** What `usePagedQuery` or `usePagedResource` gives. */
+  query: { data?: PageResult<any>; error: any; isLoading: boolean; isFetching: boolean };
   searchDelay?: number;
   searchWidth?: number;
   allowSearch?: boolean;
