@@ -12,10 +12,10 @@
 - The caching of the old and the new app compared, and its differences fixed but for one (`migration/caching/REPORT.md`).
 
 **Not done**
-- The branch needs the local builds of re-runes and torioki in `C:\work\builds\fixes-0101` (0.20.1 and 0.31.1 built again, 2027-01-01; `overrides` of `pnpm-workspace.yaml`;
+- The branch needs the local builds of re-runes and torioki in `C:\work\builds\fixes-0101b` (0.20.1 and 0.31.1 built again, 2027-01-01; `overrides` of `pnpm-workspace.yaml`;
   `MIGRATION-FINDINGS.md`, "Versions"): it does not install on a machine without them.
 - A request is aborted when its page is left, where the old app let it finish (U-32; R7 and R8 are `test.fails`).
-- The other expected failures: U-5 (every reader of `useModified` renders for any `touch`), U-35 (a request sent twice: two tests, new with re-runes 0.20.1), and R19 and R20,
+- The other expected failures: U-5 (every reader of `useModified` renders for any `touch`), and R19 and R20,
   where the port asks in another way than the old app, and better (caching report).
 - Bugs that master has too are not fixed: B4-1, B4-2, B1-2 and those of B2 and B6 (end of `MIGRATION-FINDINGS.md`).
 - A production stack points at wrong lines in compiled components (B5-F1).
@@ -430,7 +430,7 @@ Console on a Cloud build with the answers of Cloud and of the subscription mocke
 
 ## On the library builds of 2027-01-01
 
-The overrides name `C:\work\builds\fixes-0101`. Every finding was run again: the table "Retest on the builds of 2027-01-01" of
+The overrides name `C:\work\builds\fixes-0101b` (U-35 below is fixed in them). Every finding was run again: the table "Retest on the builds of 2027-01-01" of
 `MIGRATION-FINDINGS.md`. Fixed: U-4, U-6, U-7, U-13, U-21, U-22, U-25, U-26, U-28, and U-23 and U-30 by the docs; U-12 partly. New:
 U-35, which makes two tests expected failures.
 

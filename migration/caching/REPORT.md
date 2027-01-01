@@ -169,6 +169,8 @@ session), the write moved into a hook (board, dashboard, shares), and the `touch
 
 - **Tests:** 206 files, 1748 pass, 7 expected failures: U-5, R7, R8, R19, R20 as before, and two that are new with re-runes
   0.20.1: R16c and the deleted team of `TeamManage.test.tsx` (finding U-35: a request is sent twice). U-7 is over.
+- **Later, builds of `fixes-0101b`:** U-35 is fixed, R16c and the deleted team pass again: 1750 pass, 5 expected failures,
+  18 smoke flows. `compare.mjs` was not run again with these builds.
 - **Browser**, production builds of both: `compare.mjs` gives the requests and loaders of the run before in every step. The steps
   that differ are 1, 5, 14, 16 and 26 as before (step 16: 12 against 15, U-32), and 11, 12, 13 and 15 by the text alone: "312
   Online" against "311 Online", a number of the server at that moment. No page error. `scratchpad/r2/browser.mjs` and

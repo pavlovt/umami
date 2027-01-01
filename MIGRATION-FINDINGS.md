@@ -80,13 +80,13 @@ found and done with the builds before; this table says what holds now.
 | U-32 | still there | 2 requests, 1 aborted; R7 and R8 fail; `compare.mjs`, step 16: 12 against 15 |
 | U-33 | still there | a second component beside an answer that is 6 minutes old: nothing in its first render, 1 request |
 | U-34 | not run again | of React Compiler; `'use no memo'` stays in `useResource`. `scratchpad/r2/browser.mjs` on the production build gives what it gave |
-| U-35 | new | see below |
+| U-35 | fixed | re-runes of `fixes-0101b`: both tests pass again as `test` |
 
 R19 and R20 are expected failures as before (the port asks in another way, and better).
 
 ## Versions
 
-Since 2027-01-01 the overrides name the builds in `C:\work\builds\fixes-0101`: `@re-runes/*` 0.20.1 and `torioki` 0.31.1 built again. With them: type check,
+Since 2027-01-01 the overrides name the builds in `C:\work\builds\fixes-0101b` (first `fixes-0101`, which had U-35): `@re-runes/*` 0.20.1 and `torioki` 0.31.1 built again. With them: type check,
 `lint:runes`, 206 test files (1748 pass, 7 expected failures), `next build --turbo`, `build:components`, and the 18 smoke flows on the production build.
 What follows is of the builds before.
 
@@ -625,7 +625,13 @@ URL, where one page takes the place of another. Nothing was added.
 - **Test:** none in Vitest. In a browser: `scratchpad/r2/browser.mjs` ("shown after coming back").
 - **Done:** `'use no memo'` in `useResource`. The hooks that call it are compiled as before.
 
-## U-35: a query that gets another address and is rendered again right after asks twice (bug)
+## U-35: a query that gets another address and is rendered again right after asks twice (bug, fixed)
+
+- **Fixed** in the builds of `C:\work\builds\fixes-0101b`: the fault was in re-runes (unreleased code), not in torioki. With them
+  the two tests below are `test` again: 206 test files, 1750 pass, 5 expected failures; type check, `eslint src`,
+  `next build --turbo`, `build:components` and the 18 smoke flows on the production build pass. What follows is how it showed.
+  The same builds: a function as torioki `baseURL` throws now. The U-22 docs are right: the local build has the fix and
+  still says 0.20.1.
 
 - **Library:** torioki, `useQuery` of `torioki/react`: the build of 2027-01-01 and the one before give the same. In the app it shows
   since re-runes 0.20.1: the two tests below passed with 0.19.0 and fail with 0.20.1, also with the torioki build of before. What

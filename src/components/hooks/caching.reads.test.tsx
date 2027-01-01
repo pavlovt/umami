@@ -295,9 +295,7 @@ test('R16b keepPrevious: when the next website fails, nothing of the one before 
   expect(a.last).toMatchObject({ n: undefined, error: 'Broken', loading: false, fetching: false });
 });
 
-// Expected to fail since re-runes 0.20.1, finding U-35: the query that went over to website 2 is rendered
-// again when the other component comes, and sends its request a second time (3 requests, not 2).
-test.fails('R16c keepPrevious: another component that asks for the next website shows nothing of the one before', async () => {
+test('R16c keepPrevious: another component that asks for the next website shows nothing of the one before', async () => {
   let id = '1';
   const a = probe(() => useWebsiteQuery(id));
   const b = probe(() => useWebsiteQuery('2'));
