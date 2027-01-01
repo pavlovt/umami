@@ -44,7 +44,9 @@ function Shell({ teamId }: { teamId?: string }) {
 const shell = () => screen.getByTestId('shell').textContent;
 const wait = () => act(() => new Promise<void>(resolve => setTimeout(resolve, 50)));
 
-test('a deleted team is not asked for again until its page is left, and is not kept after that', async () => {
+// Expected to fail since re-runes 0.20.1, finding U-35 of MIGRATION-FINDINGS.md: a query of torioki that gets
+// another address and is rendered again right after sends its request twice (4 requests here, not 3).
+test.fails('a deleted team is not asked for again until its page is left, and is not kept after that', async () => {
   const { user, rerender } = render(<Shell teamId="gone" />);
   await waitFor(() => expect(shell()).toBe('gone'));
 

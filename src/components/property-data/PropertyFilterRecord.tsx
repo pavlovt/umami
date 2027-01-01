@@ -72,7 +72,6 @@ export function PropertyFilterRecord({
   onChange: (filter: PropertyFilter) => void;
   onRemove: () => void;
 }) {
-  'use no memo';
   const { t, labels, messages } = useMessages();
   const [search, setSearch] = useState('');
 

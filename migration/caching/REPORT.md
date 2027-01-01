@@ -162,3 +162,22 @@ session), the write moved into a hook (board, dashboard, shares), and the `touch
 - Cloud mode in a browser (subscription, Search Console, Google Ads): unit tests only.
 - A share in a browser, and a user who changes without a page load, such as a session that ends.
 - The size of the cache in memory, and firefox or webkit: chromium only.
+
+## On the library builds of 2027-01-01
+
+`@re-runes/*` 0.20.1 and `torioki` 0.31.1 built again (`MIGRATION-FINDINGS.md`, "Retest on the builds of 2027-01-01").
+
+- **Tests:** 206 files, 1748 pass, 7 expected failures: U-5, R7, R8, R19, R20 as before, and two that are new with re-runes
+  0.20.1: R16c and the deleted team of `TeamManage.test.tsx` (finding U-35: a request is sent twice). U-7 is over.
+- **Browser**, production builds of both: `compare.mjs` gives the requests and loaders of the run before in every step. The steps
+  that differ are 1, 5, 14, 16 and 26 as before (step 16: 12 against 15, U-32), and 11, 12, 13 and 15 by the text alone: "312
+  Online" against "311 Online", a number of the server at that moment. No page error. `scratchpad/r2/browser.mjs` and
+  `migration/attacks/b3/overlap-ui.mjs` give what they gave. The 18 smoke flows pass on the production build; they were not run
+  on the dev server this time.
+- **What went out:** the outcome that `useWrite` kept for each run (`run(input, { throw: true })` of torioki does it), four
+  `'use no memo'` (U-6), the `test.fails` of U-7.
+- **What stays, and why:** `src/lib/shown.ts` and the `'use no memo'` of `useResource` (U-31, U-33 and U-34 are as they were);
+  the helper's own timer for `refetchInterval` (with the one of `useQuery`, F10 fails: it asks at once when the tab is shown
+  again); `invalidates: false` of the writes (U-14, U-15); the listeners for `online` and for the focus (U-19, U-27).
+- **Not tried:** the helper on `keyed` resources, which U-21 and U-22 no longer stand against; the share token would have to go
+  into the call (U-23).

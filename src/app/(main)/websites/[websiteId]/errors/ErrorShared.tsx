@@ -164,7 +164,6 @@ export function ErrorStats({
   startAt: number;
   endAt: number;
 }) {
-  'use no memo';
   const t = useTranslations('errorTracking');
   const { locale } = useLocale();
   const chartData = useMemo(() => {

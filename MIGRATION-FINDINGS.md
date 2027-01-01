@@ -38,9 +38,59 @@ U-29 is of React Compiler, not of the libraries. Bugs that master has too are in
 | U-29 | bug | none (React Compiler) | no (a named type) | `typeof write.run` as a type in a function named `run`: the compiled function is `undefined` in some renders |
 | U-30 | rough | torioki (docs) | no | `re-runes.md` says that a `query` keeps two accounts apart; with the token in the client's `headers` it does not |
 
+## Retest on the builds of 2027-01-01
+
+`@re-runes/*` 0.20.1 and `torioki` 0.31.1 built again, from `C:\work\builds\fixes-0101`. Each finding was run with its smallest
+input in Vitest (bare library, a `fetch` that counts), if the row does not say otherwise. The sections below still say what was
+found and done with the builds before; this table says what holds now.
+
+| Id | Now | What the run gave |
+| :--- | :--- | :--- |
+| U-1 | still there | `//other.test/x` goes to `/v1/other.test/x`. A function as `baseURL` is not refused: its source text is written into the path |
+| U-2 | still there | 2 requests with `cache: 'no-cache'` of the client, 1 without |
+| U-3 | still there | `GET /list?a=1&a=2&n=NaN` |
+| U-4 | fixed | in Node: `torioki: the baseURL "/api" is no whole URL, and there is no page to resolve it against.` |
+| U-5 | still there | `record[key]`: one more render for `record.b = 2` and for `record.c = 1`; `map.get('a')`: one more for `map.set('b', 2)`. The `test.fails` stays |
+| U-6 | fixed | the `'use no memo'` of `TeamMemberAddForm`, `PropertyFilterBar`, `PropertyFilterRecord` and `ErrorStats` is out, and `next build --turbo` passes. A default in a destructuring was not tried again (`limits.md` says it is still refused) |
+| U-7 | fixed | `Journey.test.tsx` passes; it is a plain `test` again |
+| U-8 | still there | `getItem` right after the write: `null`; an equal value is not written. No option for other tabs (read from the types) |
+| U-9 | still there | the write in render throws "this value is a read-only snapshot" |
+| U-10 | still there | `user.id === 'b'` after the change that threw |
+| U-11 | still there | one request, for `a`. The helper is a `useQuery`, which follows the render |
+| U-12 | partly | `refetch()` of a fresh resource sends a request now (was none). A bound `resource` still has no `refetchInterval` (docs, no run). The helper keeps its timer: with the `refetchInterval` of `useQuery` the tests for a slow answer and for ten components pass, and F10 fails (3 requests, not 2: the query asks at once when the tab is shown again, master waited for the next tick) |
+| U-13 | fixed | `run(input, { throw: true })` rejects with what the run threw; without it `run` gives `undefined` as before. `useWrite` uses it |
+| U-14 | still there | `DELETE /things/1`, `GET /things/1` |
+| U-15 | still there | `POST /a15`, `GET /a15`, `GET /a15`, the first GET aborted |
+| U-16 | not run again | of React Compiler and the app; nothing changed |
+| U-17 | still there | an action has `run`, `pending`, `error`; no `reset` |
+| U-18 | still there | a bound resource has no `stale` (`'stale' in resource` is false; weak, the docs did not change) |
+| U-19 | still there | `focus` and `visibilitychange` with a fresh answer: no request |
+| U-20 | not run again | nothing to run; the docs did not change |
+| U-21 | fixed | a family in an exported object, from a function, and as an export: all three load |
+| U-22 | fixed | the renders are `#33 loading`, `#34` (were `#1`, `#1 loading`, `#2`). The docs disagree with the run: `re-runes.md` of torioki says "with a re-runes later than 0.20.1", and `limits.md` of re-runes 0.20.1 still lists the old renders as a limit |
+| U-23 | fixed by the docs | the run is as before (1 request, the answer of `one` under `two`); `re-runes.md` now says that what an answer depends on belongs in the call |
+| U-24 | still there | `build:components` passes, 226 import lines of `@re-runes/react/internal`, no page on publishing. The pins are 0.20.1 now |
+| U-25 | fixed | the peers ask for `>=0.20.0`, the builds are 0.20.1 (manifests; no install of the built package) |
+| U-26 | fixed | two runs at once with `{ throw: true }`: the first rejects, the second resolves. `error` is of the newest run, as documented |
+| U-27 | still there | a failed resource and `online`: nothing is sent |
+| U-28 | fixed | ten queries with one `refetchInterval`: 1, 2 and 3 requests after 0, 1 and 2 ticks. Two `refetch()` at once were not tried again |
+| U-29 | not run again | of React Compiler; its version did not change |
+| U-30 | fixed by the docs | the run is as before (1 request, the answer of A); `re-runes.md` says now that a credential of the client's own `headers` is not in the key |
+| U-31 | still there | the bare query, a fresh answer, 0 requests: the renders are "the answer, loading", "nothing, loading", "the answer", so part 2 is reduced to the bare query now. `keepPrevious`: the render that brings the next address has the answer before (part 1), but after the new answer came there is one render with nothing. Part 4: the answer before stays beside the error |
+| U-32 | still there | 2 requests, 1 aborted; R7 and R8 fail; `compare.mjs`, step 16: 12 against 15 |
+| U-33 | still there | a second component beside an answer that is 6 minutes old: nothing in its first render, 1 request |
+| U-34 | not run again | of React Compiler; `'use no memo'` stays in `useResource`. `scratchpad/r2/browser.mjs` on the production build gives what it gave |
+| U-35 | new | see below |
+
+R19 and R20 are expected failures as before (the port asks in another way, and better).
+
 ## Versions
 
-The branch ends on the local builds in `C:\work\builds` (2026-12-31): `@re-runes/core`, `react`, `transform`, `vue`, `angular` 0.19.0 and
+Since 2027-01-01 the overrides name the builds in `C:\work\builds\fixes-0101`: `@re-runes/*` 0.20.1 and `torioki` 0.31.1 built again. With them: type check,
+`lint:runes`, 206 test files (1748 pass, 7 expected failures), `next build --turbo`, `build:components`, and the 18 smoke flows on the production build.
+What follows is of the builds before.
+
+The branch ended on the local builds in `C:\work\builds` (2026-12-31): `@re-runes/core`, `react`, `transform`, `vue`, `angular` 0.19.0 and
 `torioki` 0.31.1, by `overrides` in `pnpm-workspace.yaml`. The version numbers are the ones of npm, the contents are not. The lock file
 names the tarballs, so an install works only on a machine that has them; to go back to npm, take the six lines out and install.
 Nothing in the install asks for `transform`, `vue` or `angular`, so those three overrides have no effect. The app passes on it as on npm: type check,
@@ -574,6 +624,21 @@ URL, where one page takes the place of another. Nothing was added.
   it returns what the first render read, also after `kept.set(key, other)` and another render.
 - **Test:** none in Vitest. In a browser: `scratchpad/r2/browser.mjs` ("shown after coming back").
 - **Done:** `'use no memo'` in `useResource`. The hooks that call it are compiled as before.
+
+## U-35: a query that gets another address and is rendered again right after asks twice (bug)
+
+- **Library:** torioki, `useQuery` of `torioki/react`: the build of 2027-01-01 and the one before give the same. In the app it shows
+  since re-runes 0.20.1: the two tests below passed with 0.19.0 and fail with 0.20.1, also with the torioki build of before. What
+  0.20.1 changed for them was not found; its `limits.md` says that a write outside a DOM event is rendered in a task of its own.
+- **What happened:** `TeamManage.test.tsx`, "a deleted team is not asked for again ...": back on the page, `GET /api/teams/gone` is sent
+  twice (4 requests, not 3). R16c: the component that went over to website 2 is rendered again when another one comes, and
+  `/websites/2` is sent twice (3, not 2). In both the helper logs one component, the new address, a request, a render, a request.
+- **Smallest input:** a component with `useQuery(api, url)`. Render it with `/a` and wait for the answer. Render it with `/b`,
+  `await act(async () => {})`, and render it again with `/b` before the answer: `GET /b` is sent twice. With 20 ms between the two
+  renders it is sent once, and so it is for a component that is rendered again with no change of address. `tags`, `staleTime`
+  and `keepPrevious` make no difference.
+- **Tests:** the two above, `test.fails` now. `compare.mjs` has no step for it: its requests are those of before.
+- **Done:** nothing in the helper; it cannot keep React from rendering.
 
 ## Bugs of the app that master has too
 

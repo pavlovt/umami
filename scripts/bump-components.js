@@ -28,8 +28,8 @@ const defaultPackage = {
   },
   // Exact versions: the compiled rune files of the build import @re-runes/react/internal.
   peerDependencies: {
-    '@re-runes/core': '0.19.0',
-    '@re-runes/react': '0.19.0',
+    '@re-runes/core': '0.20.1',
+    '@re-runes/react': '0.20.1',
     react: '^19.0.0',
     'torioki': '0.31.1',
   },
